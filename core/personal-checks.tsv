@@ -1,0 +1,8 @@
+key	section	label	instruction
+wake	1	Wake, Stop, Oi and Hang on while RONIN speaks	Try “Hey Ronin” at your usual distance. Ask for a long answer. Say “Stop” once, then test “Oi” and “Hang on” on separate replies. Confirm that a breath or a tap leaves the reply playing.
+draft	1	Dictation leaves an editable, unsent draft	Turn wake listening off. Start with an empty composer, unmute the microphone and press Shift+F8. Say a sentence with a number, stop, then edit it. Nothing should send. Repeat and press Esc to discard.
+speech	24	Voice selection, clarity and a complete final sentence	Choose your usual voice and use a harmless two-sentence sample at low volume. Listen for the last word and check the selected voice again after reopening. Restore your original choices.
+work	2	Work sign-in and return to your linked conversation	Use a practice conversation. Link it once, leave a harmless draft unsent, then say “Ronin, connect to Work chat” twice. Confirm the correct account, the same window and the intact draft.
+volume	4	Lower Windows volume, check the change, then restore it	Pause playback first and note the current level and mute state. Ask to lower the volume by 15 percent. Check the Windows slider and restore the starting level and mute state yourself.
+windows	23	Open, move and close pop-outs on both displays	Open Tasks, Calendar and Work separately. Move each across your displays. Check labels, close controls, resizing and whether the dashboard keeps your draft.
+motion	18	Workshop separation and return, orb transitions and resizing	Ask for the drinks can. Scrub the slider, reverse midway and reassemble. Switch orb styles with Ctrl+G, try the mini-player, then repeat with Reduce motion. Check that your draft survives.

@@ -1,0 +1,13 @@
+# RONIN comparisons
+
+Say “Compare the Raspberry Pi 4 and Pi 5” or “Compare SKF 6204 against 6205”. Use the Sources drawer for the original data, select a row to see its interpretation, or ask “Explain multi-core”. Up and down step between rows. Reset returns to the overview.
+
+Each bar starts at zero and ends at the measured value on its row’s scale. The larger value occupies the full width of that row. The difference at the right is absolute. A higher number need not be better.
+
+## Public sources checked 19 December 2026
+
+* [Raspberry Pi Ltd, Benchmarking Raspberry Pi 5, 20 October 2023](https://www.raspberrypi.com/news/benchmarking-raspberry-pi-5/). Geekbench 6.2 means from the single-core and multi-core tables. The Pi 4 scored 340 and 723. The Pi 5 with 4 KB memory pages scored 764 and 1,604. Avoid comparing the separate overclocking table or mixing page sizes.
+* [Raspberry Pi 4 Model B brief, specification p.3](https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-7-raspberry-pi-4-product-brief.pdf?disposition=inline#page=3), [Raspberry Pi 5 technical details](https://www.raspberrypi.com/products/raspberry-pi-5/) and [power documentation](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html). Current clock specifications are separate from historic benchmark conditions. Supply current is capacity, not measured consumption.
+* SKF open single-row deep groove bearings [6203](https://www.skf.com/uk/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-6203), [6204](https://www.skf.com/hr/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-6204), [6205](https://www.skf.com/dk/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-6205), [6206](https://www.skf.com/productcatalogue?designation=6206&language=EN&location=). Catalogue values for the exact unmodified designation. A suffix may change the product. Fit and service limits require a real design review.
+
+“Compare these two products” can also use two recent manufacturer cards from Workshop. There is no numeric benchmark for unrelated products. Manufacturer photographs are not redistributed. “Compare aluminium and copper online” explicitly requests the two public topics from Wikipedia. Shortened descriptions credit Wikipedia contributors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source buttons lead to the articles and their revision histories. The UTC date is the lookup time. If the result titles do not match, the request fails closed. A current device rating, price or stock level is never inferred from an excerpt.

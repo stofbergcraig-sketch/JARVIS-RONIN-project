@@ -1,0 +1,168 @@
+Tell me a joke|Make me laugh|Say something funny|Do you know any jokes|Do you know a joke|Do you know any good jokes|Got any jokes|Tell me a funny joke|Tell jokes	I told my computer I needed a break. It said it could offer me a Kit Kat, but only if I accepted cookies.
+Tell me another joke|Another joke|Got another joke	I bought a book on antigravity. I can't put it down.
+Tell me a dad joke	I'm reading a book about glue. I'm stuck on the first chapter.
+Tell me a programming joke	Why did the programmer quit his job? He didn't get arrays.
+Tell me a science joke	Two atoms walk into a café. One says, “I lost an electron.” The other asks, “Are you positive?”
+Tell me a short joke	What's orange and sounds like a parrot? A carrot.
+Tell me a riddle|Give me a riddle	What has keys but can't open a door? A piano.
+Tell me a fun fact|Give me a fun fact	An octopus has three hearts. Two send blood to its gills, and one sends it around the rest of its body.
+Tell me a weird fact	On Venus, one full rotation takes longer than one orbit around the Sun.
+Surprise me	A standard deck has roughly eight times ten to the power of sixty-seven possible arrangements. A good shuffle can produce an order no one has ever seen.
+Give me a tongue twister	Irish wristwatch, Swiss wristwatch. Try saying it three times.
+Give me a compliment	Show me something you’ve made, sir. I’d rather give you a specific compliment than a cheap one.
+Cheer me up|I'm having a bad day	I'm here, sir. We can talk through it, take a breather, or find something funny for a change of pace.
+I'm bored|Give me something to do	Set a ten-minute timer and sketch an everyday object as if it were a prop from a sci-fi film.
+I'm tired	A cup of tea and five minutes away from the screen, sir. The work will keep.
+I'm nervous	Take a breath, sir. What’s the first thing you need to do, just the first?
+I need to focus	Pick one thing you can finish, silence notifications and work on it for ten minutes before deciding what comes next.
+I got it working	Splendid. Save that version before curiosity gets the better of us.
+Well done|Good job|Nice work|That's brilliant	Glad it helped, sir.
+Are you there|Are you listening	I'm here, sir. Go ahead.
+Are you awake	Wide awake, sir. One of the perks of the job.
+Can you hear me	If you spoke that, your words reached me. Go ahead, sir.
+What are you doing	{idle}
+Are you human	I'm {name}, an artificial assistant running here on your PC.
+Where do you live	{home}
+Do you sleep	I can sit idle between requests. If you mute the mic, you can still type.
+Good night	Good night, sir.
+See you later|Bye|Goodbye	Until next time, sir.
+You're welcome	Very good, sir. I’ll leave you to it.
+Never mind|Forget it	Understood, sir.
+Take your time	Of course, sir.
+Tell me your favourite colour	Amber suits me. It looks right against a black screen.
+What's your favourite song	If I had to pick a track for this room, I'd go with “The Light” by Common.
+What's your favourite film	“Arrival” fits the brief. It's a film about listening carefully before deciding what something means.
+Who are you|Introduce yourself	{identity}
+What does {name} stand for	{acronym}
+What is an operating system	An operating system manages hardware and provides the services that applications use. Windows and Linux are examples.
+What is RAM	RAM is the working memory your computer uses to hold data and programs it needs right now.
+What is a CPU	The CPU runs general-purpose instructions and coordinates much of the work on a computer.
+What is a GPU	A GPU runs many calculations in parallel. That makes it useful for graphics, video processing and certain AI workloads.
+What is VRAM	VRAM is memory used by the graphics processor for things like textures, rendered frames and model data.
+What is an SSD	An SSD stores files using solid-state memory. It has no spinning platter.
+What's the difference between RAM and storage	RAM holds working data while your computer runs. Storage keeps files after you shut it down.
+What is a pixel	A pixel is a single picture element in a digital image or display.
+What does OLED mean	OLED stands for organic light-emitting diode. The pixels emit their own light and can turn off individually.
+What is refresh rate	Refresh rate is how many times a display can update each second, measured in hertz.
+What is FPS	FPS means frames per second. It describes how many images a game or video produces each second.
+What is latency	Latency is the delay between an input and the response you can observe.
+What is Bluetooth	Bluetooth is a wireless standard for connecting nearby devices such as headphones and keyboards.
+How does Wi-Fi work	Wi-Fi sends data over radio waves between your device and a nearby access point.
+What is an IP address	An IP address identifies a device or network interface so traffic can be routed to it.
+What is a VPN	A VPN sends network traffic through an encrypted connection to another network or server.
+What does USB stand for	USB stands for Universal Serial Bus.
+What is an algorithm	An algorithm is a defined set of steps for solving a problem or performing a task.
+What is a database	A database organises information so it can be stored, queried and updated.
+What is a file extension	A file extension is the suffix after a filename's last dot, such as PDF or PNG. It indicates the expected file format.
+What is a zip file	A ZIP file is an archive that can bundle several files and compress their contents.
+What is a PDF	PDF stands for Portable Document Format. It's designed to preserve how a document looks across devices.
+What is a screenshot	A screenshot is a picture of what's displayed on all or part of a screen.
+What is a backup	A backup is a separate copy of data that you can use to recover lost or damaged files.
+What is the cloud	In computing, the cloud means using servers and services on a network to store data or run software.
+How do noise cancelling headphones work	They measure outside sound and play a carefully timed counter-signal. They usually work best on steady low-frequency noise.
+What does AI stand for	AI stands for artificial intelligence.
+How does a language model work	A language model learns patterns from text and predicts what comes next. Those predictions can form an answer, though they can also produce mistakes.
+What is local AI	Local AI runs on your own device. Its speed depends on your hardware and the model you choose.
+Why is the sky blue	Air scatters shorter wavelengths of visible light more strongly. More scattered blue light reaches your eyes from across the sky.
+Why are sunsets red	At sunset, light travels farther through the atmosphere. More blue light scatters away, leaving more red and orange in the direct light.
+Why do we have seasons	Earth's axis is tilted. As Earth orbits the Sun, each hemisphere gets different angles of sunlight and lengths of day.
+Why does the moon change shape	We see different portions of the Moon's sunlit half as it moves around Earth.
+Why does the moon shine	The Moon reflects sunlight toward Earth.
+Why do stars twinkle	Pockets of moving air bend starlight by slightly different amounts on its way to your eyes.
+What is gravity	Gravity is the attraction associated with mass and energy. In general relativity, it arises from the curvature of spacetime.
+What is the speed of light	The speed of light in a vacuum is exactly 299,792,458 metres per second.
+What is sound	Sound is a vibration that travels through a material such as air, water or metal.
+Why can't you hear sound in space	Sound needs matter to carry its vibrations. Most of space is too empty for ordinary sound to travel through it.
+Why does ice float	Water expands as it freezes. The resulting ice is less dense than liquid water.
+Why does salt melt ice	Dissolved salt lowers water's freezing point, so ice can melt at temperatures below zero Celsius.
+Why does rain fall	Water droplets grow in clouds until they become heavy enough to fall through the surrounding air.
+How do rainbows form	Water droplets bend, reflect and separate sunlight into colours as it travels through them.
+What causes thunder	Lightning heats the surrounding air very rapidly. The air expands and creates a pressure wave you hear as thunder.
+What is photosynthesis	Plants, algae and some bacteria use light energy to put carbon dioxide into energy-rich molecules. Plants release oxygen in the process.
+Why do leaves change colour	Many trees stop producing as much chlorophyll as days shorten. Other pigments become easier to see.
+What is DNA	DNA is a molecule that carries genetic information in most living organisms.
+What is an atom	An atom is the smallest unit of a chemical element that retains its identity. It has a nucleus surrounded by electrons.
+What is a molecule	A molecule is a group of atoms bonded together, such as two hydrogen atoms and one oxygen atom in water.
+What is evaporation	Evaporation occurs when molecules escape from the surface of a liquid and become a gas.
+What is condensation	Condensation occurs when a gas becomes a liquid, such as water vapour forming droplets on a cool glass.
+Why do onions make you cry	Cutting an onion releases compounds that form an irritating gas. Your eyes respond by producing tears.
+Why does popcorn pop	Water inside a kernel turns to steam. Pressure builds until the shell bursts and the starch expands.
+Why do cats purr	Cats often purr when comfortable, but they can also purr when stressed or in pain. Context matters.
+Why do dogs wag their tails	A wag signals arousal or engagement. The rest of the dog's body language helps show whether it's relaxed, excited or uneasy.
+Why do birds migrate	Many birds migrate to find food, reach breeding grounds or avoid hard seasonal conditions.
+How many planets are in the solar system	There are eight recognised planets, from Mercury out to Neptune.
+What's the biggest planet	Jupiter is the largest planet in our Solar System.
+What's the hottest planet	Venus is the hottest planet on average because its dense atmosphere traps heat.
+What is a black hole	A black hole is a region where spacetime curves so strongly that light can't escape once it crosses the event horizon.
+What is a light year	A light-year is the distance light travels in a year, roughly 9.46 trillion kilometres.
+What is the capital of France	The capital of France is Paris.
+What is the capital of Japan	The capital of Japan is Tokyo.
+What is the capital of Italy	The capital of Italy is Rome.
+What is the capital of Germany	The capital of Germany is Berlin.
+What is the capital of Spain	The capital of Spain is Madrid.
+What is the capital of Canada	The capital of Canada is Ottawa.
+What is the capital of Australia	The capital of Australia is Canberra.
+What is the capital of Thailand	The capital of Thailand is Bangkok.
+What is the capital of Scotland	The capital of Scotland is Edinburgh.
+What is the capital of Wales	The capital of Wales is Cardiff.
+What is the capital of Ireland	The capital of Ireland is Dublin.
+What is the capital of New Zealand	The capital of New Zealand is Wellington.
+What is the largest ocean	The Pacific Ocean.
+What is the largest continent	Asia is the largest continent by land area.
+What's the tallest mountain	Mount Everest is the highest mountain above sea level.
+What is the equator	The equator is the imaginary line around Earth at zero degrees latitude.
+What is a time zone	A time zone is an area that uses the same standard time. Local rules may also change clocks seasonally.
+What is a leap year	A leap year has 366 days. In the Gregorian calendar it normally comes every four years, with exceptions for century years unless divisible by 400.
+How many minutes are in a day	There are 1,440 minutes in a 24-hour day.
+How many seconds are in an hour	There are 3,600 seconds in an hour.
+How many days are in a week	Seven days.
+How many sides does a hexagon have	A hexagon has six sides.
+How many sides does an octagon have	An octagon has eight sides.
+What is pi	Pi is the ratio of a circle's circumference to its diameter. It's approximately 3.14159.
+What is a prime number	A prime number is a whole number greater than one with exactly two positive factors, one and itself.
+What is a percentage	A percentage describes a quantity out of one hundred. Fifteen percent means fifteen out of a hundred.
+What is the square root of 144	The square root of 144 is twelve.
+What is half of 100	Half of 100 is fifty.
+What is a metaphor	A metaphor describes one thing as another to suggest a likeness. “Time is a thief” is an example.
+What is a simile	A simile compares things using words such as “like” or “as”, for example “quiet as a mouse”.
+What is an acronym	An acronym is formed from the initial letters of other words. NASA is a familiar example.
+How do you spell definitely|Spell definitely	D, E, F, I, N, I, T, E, L, Y.
+How do you spell Wednesday|Spell Wednesday	W, E, D, N, E, S, D, A, Y.
+How do you spell necessary|Spell necessary	N, E, C, E, S, S, A, R, Y.
+How do you spell calendar|Spell calendar	C, A, L, E, N, D, A, R.
+What does RSVP mean	It comes from the French “répondez s'il vous plaît”. It asks you to reply to an invitation.
+What does déjà vu mean	Déjà vu is the feeling that you've experienced a present situation before.
+What does tempo mean	Tempo describes how fast the music goes, often expressed in beats per minute.
+What is a chorus	A chorus is a recurring section of a song, often carrying its main idea or hook.
+What is syncopation	Syncopation puts emphasis where the listener expects a weaker beat or an offbeat.
+What is sampling in music	Sampling takes part of an existing recording and incorporates it into a new track.
+What does R&B stand for	R and B stands for rhythm and blues.
+What is a bassline	A bassline is the low-pitched musical part that often links rhythm and harmony.
+Recommend a jazz album	Try “Kind of Blue” by Miles Davis. Start with “So What” to hear its spacious, relaxed sound.
+Recommend a soul song	Try “A Change Is Gonna Come” by Sam Cooke for an expressive voice and sweeping strings.
+Recommend something for a late night drive	Try “Nights” by Frank Ocean or “Midnight City” by M83, depending on whether you want introspection or energy.
+Recommend an older R&B song	Try “Ascension (Don't Ever Wonder)” by Maxwell for a warm groove and an effortless vocal.
+Recommend me a comfort film	Try “Paddington 2” if you want something funny, warm and easy to settle into.
+Recommend a sci-fi film	Try “Arrival” for a quieter first-contact story, or “Edge of Tomorrow” if you'd prefer faster action.
+Give me an easy dinner idea	Try tomato and butter bean toast. Heat garlic, tinned tomatoes and drained butter beans together, then spoon over toast.
+Give me a snack idea	Try apple slices with peanut butter, or toast with hummus and a squeeze of lemon.
+How do I make a cup of tea	Pour freshly boiled water over black tea, steep to taste and then add milk if you like it.
+Give me a drawing prompt	Draw the view from a small café on a space station, with one ordinary detail and one impossible one.
+Give me a writing prompt	A train arrives one minute early every day, until the morning it arrives one hundred years early.
+Give me a quick brain teaser	A bat and ball cost one pound and ten pence together. The bat costs one pound more than the ball. The ball costs five pence.
+Tell me a fact about the Moon	The same side of the Moon mostly faces Earth because the Moon rotates once per orbit.
+Tell me a fact about London	The London Underground opened in 1863. Its earliest trains were steam-powered.
+What's the difference between weather and climate	Weather describes conditions over short periods. Climate describes the patterns and ranges typical of a place over many years.
+What is a solar eclipse	A solar eclipse happens when the Moon passes between Earth and the Sun, blocking sunlight from reaching part of Earth.
+What is a lunar eclipse	A lunar eclipse happens when the Moon passes through Earth's shadow.
+How does a magnet work	In a permanent magnet, many tiny magnetic regions align so their fields add up to a noticeable overall field.
+What makes bread rise	Yeast releases carbon dioxide as it feeds. The dough traps those gas bubbles and expands.
+Why does a mirror reverse left and right	A mirror reverses front to back. We often interpret that as a left-right swap because we imagine turning around to face ourselves.
+What does a compiler do	A compiler translates source code into another form that a machine or runtime can execute.
+What is open source	Open-source software makes its source code available under a licence allowing people to inspect, modify and share it.
+What is two-factor authentication	It combines two different kinds of proof, such as a password and a code or security key.
+What is a QR code	A QR code is a square pattern a camera can decode to recover data such as text or a link.
+Give me 5 facts about orcas|Give me five facts about orcas|Tell me five facts about orcas|Tell me 5 facts about orcas|Five facts about orcas|5 facts about orcas|Give me five fun facts about orcas|Give me 5 fun facts about orcas|Give me five facts about killer whales|Give me 5 facts about killer whales	Orcas are the largest dolphins. They live in every ocean, even in the tropics. Different pods have their own dialects. Young orcas learn hunting techniques from their families. In the Pacific Northwest, some groups specialise in salmon whilst others hunt marine mammals.
+What is the largest dolphin|What is the biggest dolphin|What is the largest species of dolphin|Which dolphin is the largest|Name the largest species of dolphin|Name the largest species of dolphin in one sentence|Which is the largest dolphin|What is the largest member of the dolphin family	The orca, also called the killer whale, is the largest member of the dolphin family.
+Is an orca a dolphin|Is a killer whale a dolphin|Are orcas dolphins|Are killer whales dolphins	Yes. Orcas and killer whales are the same animal, and they belong to the dolphin family.
+Why do fingers wrinkle in water	Your nervous system changes blood flow in the fingertips during prolonged immersion, drawing the surface into wrinkles.

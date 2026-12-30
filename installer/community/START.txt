@@ -1,0 +1,53 @@
+RONIN Community  |  Windows 11 x64  |  Review preview
+
+FIRST START
+
+Open RONIN Community from Start and expand the mini-player. Try typing
+"What's 15% of 250?" for a quick offline check. Press F1 for the guide.
+For a 3D test, ask "Show off a mechanical pen".
+
+You can use local commands without a model. The installer includes local
+dictation and text replies. To dictate, enable the microphone only when
+you're ready. Check the draft before sending. This preview has no private
+reply voice. Installing Node.js doesn't pair a device.
+
+IF SETUP REPORTS A PROBLEM
+
+For code 3010, restart Windows first. For a missing Windows component,
+run Windows Update for .NET Framework 4.8.1 and Windows SQLite. If Windows
+blocks a file or verification fails, stop and check the download source.
+Leave security protections enabled.
+
+To retry one component, close RONIN. Open PowerShell as your normal
+Windows user and run this line to enter the installation folder.
+
+    Set-Location -LiteralPath "$env:LOCALAPPDATA\Programs\RONIN Community"
+
+Choose only the command you need. Each can download and install software.
+Add --check to inspect without installing, e.g. .\CommunitySetup.exe chat --check
+
+    .\CommunitySetup.exe vc         # Visual C++ x64 for native components
+    .\CommunitySetup.exe webview    # Microsoft WebView2 for 3D scenes
+    .\CommunitySetup.exe chat       # Ollama and Qwen 3.5 4B for local chat
+    .\CommunitySetup.exe freecad    # Editable CAD parts
+    .\CommunitySetup.exe blender    # Native Blender scenes
+    .\CommunitySetup.exe node       # Local Link runtime
+
+Microsoft components may ask for approval. Review each prompt. For chat,
+allow up to 6.5 GB of downloads and 12 GiB of free disk space. If Ollama
+is already installed, open it from Start, wait for it to be ready and
+retry chat. It must be available locally at 127.0.0.1 on port 11434.
+The check confirms the model is listed. To test a real answer, launch
+RONIN and ask it to explain a topic in your own words. Keep at least
+4 GB of RAM available. A cold start can need more, especially on CPU.
+
+REINSTALL OR REMOVE
+
+Exit RONIN and back up %LOCALAPPDATA%\RONIN Community before upgrading.
+This separate folder holds your local profile. Remove RONIN Community
+from Settings > Apps > Installed apps. Setup needs a fresh program folder.
+Review any leftover files before moving them. Your profile stays in place.
+
+Microsoft runtimes, Ollama, models and portable tools remain available
+after removal. Ollama may remain in the system tray. Portable tools live
+under %LOCALAPPDATA%\RONIN\Tools. Other applications may use them too.

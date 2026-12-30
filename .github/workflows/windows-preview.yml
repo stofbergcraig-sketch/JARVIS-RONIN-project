@@ -1,0 +1,71 @@
+name: Build RONIN Community for Windows
+
+# Preview only. No releases, tags, signing keys or personal assets.
+'on':
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Keep source bytes intact
+        run: git config --global core.autocrlf false
+
+      - name: Check out the selected revision
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Locate the preinstalled Inno Setup compiler
+        run: |
+          $compiler = @(
+            Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+            Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'
+          ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (!$compiler) { throw 'Inno Setup 6 is absent from this Windows runner. Review the hosted image before retrying.' }
+          "RONIN_ISCC=$compiler" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Restore locked scene dependencies
+        run: npm.cmd ci --prefix apps/scene --ignore-scripts --no-audit --no-fund
+
+      - name: Build the desktop application
+        run: pwsh -NoProfile -File scripts/build.ps1
+
+      - name: Build the community installer
+        run: pwsh -NoProfile -File installer/community/build-setup.ps1 -InnoCompiler $env:RONIN_ISCC
+
+      - name: Verify the installer checksum
+        run: |
+          $file = 'release/RONIN-Community-Setup.exe'
+          $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+          $sum = (Get-Content -LiteralPath 'release/SHA256SUMS.txt' -Raw).Trim()
+          if ($sum -notmatch "^$digest\s+\*?RONIN-Community-Setup\.exe$") {
+            throw 'The checksum does not match the community installer.'
+          }
+          "Verified $digest"
+
+      - name: Upload the two review files
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: RONIN-Community-Windows-x64
+          path: |
+            release/RONIN-Community-Setup.exe
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
