@@ -240,7 +240,7 @@ namespace Hermes.Core
                     // forward arbitrary Windows, calendar or attachment data.
                     if (result.CompletedAction.HasValue ||
                         (result.Message != ChinaFacts && result.Message != EverydayAnswers.Find(request.Text)
-                            && result.Message != OfflineKnowledge.Find(request.Text))) return;
+                            && result.Message != OfflineKnowledge.ConversationReply(request.Text))) return;
                 }
                 if(local)RecordLocal(request.Text,result.Message,result.ProviderDetails);
                 recent.Enqueue(new ConversationMessage("user", Limit(request.Text)));
@@ -291,7 +291,7 @@ namespace Hermes.Core
             var recentAnswer=RecentQuestion(phrase);
             if(recentAnswer!=null)return Answer(request,recentAnswer,false);
             if (DreamIntent.AsksAbout(request.Text))
-                return Answer(request, "Dream Mode turns screen 1 into an animated clock. Say “Enter dream mode” with " + RoninIdentity.Spoken + " on that screen. Move the mouse or press Esc to return. You can change the style in Settings under Dream & startup.", false);
+                return Answer(request, "Dream Mode turns screen 1 into an animated clock. Say “Enter dream mode” with " + RoninIdentity.Spoken + " on that screen. Keep moving the mouse for over two seconds, click or press Esc to return. You can change the style in Settings under Dream & startup.", false);
             // No mailbox connector is registered. Keep direct account requests out of chat.
             if (Regex.IsMatch(phrase, @"\A(?:check|read|show|list|search|summari[sz]e|send|reply to|forward|delete) (?:me )?(?:my |the |a |an )?(?:unread |latest |new )?(?:gmail|inbox|e-?mails?)(?: |$)"))
                 return new TurnResult(request.Id, TurnState.Unsupported,
@@ -370,7 +370,7 @@ namespace Hermes.Core
                     return Answer(request, Jokes[(lastJoke + 1) % Jokes.Length], false);
             }
             if (answer != null) return Answer(request, answer, remember: false);
-            answer=OfflineKnowledge.Find(text);
+            answer=OfflineKnowledge.ConversationReply(text);
             if(answer!=null) return Answer(request,answer);
             // "What sort of rap do I like?" is recall, not a request
             // for a generic list of songs containing the word "like".

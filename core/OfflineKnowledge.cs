@@ -155,6 +155,14 @@ namespace Hermes.Core
             int i=Array.IndexOf(new[]{"one","two","three","four","five","first","second","third","fourth","fifth"},word);
             return i%5+1;
         }
+        // Keep short names in context when spoken. Quiz answers stay literal.
+        internal static string ConversationReply(string query)
+        {
+            var answer=Find(query);
+            if(string.IsNullOrEmpty(answer) || answer.Length>50 || query.Length>190)return answer;
+            return ReferenceShelf.InContext(OfflineLexicon.Question(Key(IntentRouter.CommandText(query))),answer);
+        }
+
         internal static string Find(string query)
         {
             if(string.IsNullOrWhiteSpace(query) || query.Length>700) return null;

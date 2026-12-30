@@ -22,14 +22,46 @@ namespace Hermes.Desktop
         private readonly DreamStyle style;
         private readonly bool still;
         private readonly Func<string> reminder;
-        private readonly Point entered;
         private readonly Font hour, date;
         private readonly CultureInfo british = CultureInfo.GetCultureInfo("en-GB");
         private string next, time, calendar;
         private long lastMinute = -1;
         private float beat;
         private double peakTime;
-        private uint lastInput;
+        // Sample in screen coordinates so crossing to a second display is still
+        // motion. A few noisy pixels or two separate nudges should never wake us.
+        internal sealed class WakeMotion
+        {
+            private Point previous, origin;
+            private long start = -1, lastMove;
+            private bool travelled;
+
+            internal WakeMotion(Point position) { previous = position; }
+
+            internal bool Observe(Point position, long now)
+            {
+                if (position == previous) return false;
+                if (start < 0 || now - lastMove > 250 || now < lastMove)
+                {
+                    start = now;
+                    origin = previous;
+                    travelled = false;
+                }
+                lastMove = now;
+                previous = position;
+                double dx = position.X - origin.X, dy = position.Y - origin.Y;
+                travelled |= dx*dx + dy*dy > 225;
+                return travelled && now - start > 2000;
+            }
+        }
+
+        private WakeMotion movement;
+
+        private void CheckPointer()
+        {
+            if (movement != null && !Disposing && !IsDisposed &&
+                movement.Observe(Cursor.Position, clock.ElapsedMilliseconds)) Close();
+        }
 
         [StructLayout(LayoutKind.Sequential)]
         private struct Input { internal uint Size, Tick; }
@@ -65,14 +97,14 @@ namespace Hermes.Desktop
             DoubleBuffered = true;
             BackColor = Color.Black;
             Bounds = area;
-            entered = Cursor.Position;
             KeyPreview = true;
             float unit = Math.Min(area.Width, area.Height);
             hour = new Font("Segoe UI Light", Math.Max(26, unit*.073f), FontStyle.Regular, GraphicsUnit.Pixel);
             date = new Font("Segoe UI", Math.Max(13, unit*.019f), FontStyle.Regular, GraphicsUnit.Pixel);
-            frames.Interval = still ? 250 : 42;
+            frames.Interval = still ? 100 : 42;
             frames.Tick += delegate {
-                if (LastInput() != lastInput) { Close(); return; }
+                CheckPointer();
+                if (IsDisposed || Disposing) return;
                 if (still && lastMinute == DateTime.Now.Ticks / TimeSpan.TicksPerMinute) return;
                 if (!still && frames.Interval < 60 && clock.Elapsed.TotalSeconds >= 15) frames.Interval = 60;
                 Invalidate();
@@ -82,7 +114,7 @@ namespace Hermes.Desktop
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            lastInput = LastInput();
+            movement = new WakeMotion(Cursor.Position);
             clock.Start();
             frames.Start();
         }
@@ -96,7 +128,7 @@ namespace Hermes.Desktop
         protected override void OnDeactivate(EventArgs e) { base.OnDeactivate(e); if (Visible && !Disposing && !IsDisposed) BeginInvoke(new Action(() => { if (!IsDisposed) Close(); })); }
         protected override void OnKeyDown(KeyEventArgs e) { e.SuppressKeyPress = true; Close(); }
         protected override void OnMouseDown(MouseEventArgs e) { Close(); }
-        protected override void OnMouseMove(MouseEventArgs e) { if (Cursor.Position != entered) Close(); }
+        protected override void OnMouseMove(MouseEventArgs e) { CheckPointer(); }
         protected override void OnPaint(PaintEventArgs e) { Render(e.Graphics, clock.Elapsed.TotalSeconds, DateTime.Now); }
 
         internal void Render(Graphics g, double elapsed, DateTime now)
@@ -110,6 +142,7 @@ namespace Hermes.Desktop
                 lastMinute = minute;
             }
             g.Clear(Color.Black);
+            if (!still && elapsed <= 0) return;
             var saved = g.Save();
             double t = still ? minute * 3.0 : elapsed;
             float pulse = still ? 0 : beat*(float)Math.Exp(-4*Math.Max(0,t-peakTime));
@@ -121,7 +154,11 @@ namespace Hermes.Desktop
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TranslateTransform(x,y);
             g.ScaleTransform(size/212,size/212);
-            if (style != DreamStyle.Minimalist) Stars(g,t,pulse);
+            if (style != DreamStyle.Minimalist)
+            {
+                Stars(g,t,pulse);
+                Streamers(g,t,pulse,style == DreamStyle.DeepSpace);
+            }
             if (style == DreamStyle.Celestial) Orrery(g,t,pulse,false);
             if (style == DreamStyle.DeepSpace) Accretion(g,t,pulse,false);
             if (style == DreamStyle.Minimalist) Dial(g,still ? 0 : now.TimeOfDay.TotalSeconds,pulse);
@@ -153,6 +190,13 @@ namespace Hermes.Desktop
             if (style == DreamStyle.Celestial) Orrery(g,t,pulse,true);
             if (style == DreamStyle.DeepSpace) Accretion(g,t,pulse,true);
             g.Restore(saved);
+            if (style != DreamStyle.Minimalist && ClientSize.Width >= 1.2f*unit)
+            {
+                var sky = g.Save();
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                Horizon(g,ClientSize.Width,ClientSize.Height,unit,t,style == DreamStyle.DeepSpace,pulse);
+                g.Restore(sky);
+            }
             float line = y + unit * (style == DreamStyle.Minimalist ? .174f : .282f);
             line = Math.Min(line, ClientSize.Height-hour.Height-date.Height*2.65f-14);
             float width = ClientSize.Width*.82f;

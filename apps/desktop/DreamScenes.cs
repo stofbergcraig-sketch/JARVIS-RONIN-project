@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 
 namespace Hermes.Desktop
 {
@@ -33,6 +34,107 @@ namespace Hermes.Desktop
             g.FillEllipse(spot,x-3*r,y-.17f*r,6*r,.34f*r);
             spot.Color = HermesTheme.Ink;
             g.FillEllipse(spot,x-r,y-r,2*r,2*r);
+        }
+
+        // An eclipse limb in the foreground, with a thin scattering layer.
+        // The centre remains unobstructed, including the clock on portrait displays.
+        private static void Horizon(Graphics g, float width, float height, float unit, double t, bool deep, float beat)
+        {
+            var state = g.Save();
+            float r = unit * (deep ? .87f : 1.06f);
+            float lift = (float)Math.Sin(t*.044) * unit*.014f;
+            g.TranslateTransform(deep ? width : 0, deep ? 0 : height);
+            if (deep) g.RotateTransform(180);
+            g.TranslateTransform(-r*.36f, r*.63f + lift);
+            using (var line = new Pen(HermesTheme.Apricot))
+            using (var shadow = new SolidBrush(Color.Black))
+            {
+                g.FillEllipse(shadow,-r,-r,2*r,2*r);
+                for (int i=12;i>=0;i--)
+                {
+                    float radius = r + i*i*unit*.00033f;
+                    line.Width = unit*(.0016f+.00145f*i);
+                    line.Color = Color.FromArgb(4+(12-i)*(12-i)/7,HermesTheme.Amber);
+                    g.DrawArc(line,-radius,-radius,2*radius,2*radius,285,55);
+                }
+                line.Width=Math.Max(.9f,unit*.0015f);
+                line.Color=Color.FromArgb(184,HermesTheme.Apricot);
+                g.DrawArc(line,-r,-r,2*r,2*r,285,55);
+                // An orbiting sun skims the horizon, with a narrow diffraction streak.
+                double a = -1.012+.095*Math.Sin(t*.085);
+                g.TranslateTransform(r*(float)Math.Cos(a),r*(float)Math.Sin(a));
+                g.RotateTransform(90+(float)(a*180/Math.PI));
+                float radiusSun = (.012f+.006f*beat)*unit;
+                for(int i=24;i>=1;i--)
+                {
+                    float v=radiusSun*i*.5f;
+                    shadow.Color=Color.FromArgb(3+(24-i)*(24-i)/30,HermesTheme.Amber);
+                    g.FillEllipse(shadow,-v,-v*.52f,2*v,v*1.04f);
+                    shadow.Color=Color.FromArgb(12,HermesTheme.Apricot);
+                    g.FillEllipse(shadow,-v*1.55f,-radiusSun*.16f,v*3.1f,radiusSun*.32f);
+                }
+                shadow.Color=HermesTheme.Ink;
+                g.FillEllipse(shadow,-radiusSun,-radiusSun,2*radiusSun,2*radiusSun);
+                shadow.Color=Color.Black;
+                g.FillEllipse(shadow,-r,0,2*r,2*r);
+            }
+            g.Restore(state);
+        }
+
+        private void Streamers(Graphics g, double t, float pulse, bool deep)
+        {
+            // Two twisting fans of dust, with individual bright knots drifting outwards.
+            var state=g.Save();
+            g.RotateTransform((deep ? -9 : -14)+(float)Math.Sin(t*.095)*3);
+            float range=deep ? 480 : 339;
+            using (var ribbon=new LinearGradientBrush(new PointF(-range,0),new PointF(range,0),Color.Transparent,Color.Transparent))
+            using (var filament=new Pen(HermesTheme.Amber))
+            using (var light=new SolidBrush(HermesTheme.Ink))
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    for(int k=0;k<13;k++)
+                    {
+                        double shift=k/12.0-.5;
+                        double phase=t*.31+side*.7+shift*1.45;
+                        for(int j=0;j<trail.Length;j++)
+                        {
+                            double u=j/(double)(trail.Length-1);
+                            double x=side*(50+u*(deep?430:289));
+                            double spread=(deep?24:39)*Math.Sin(u*Math.PI);
+                            double y=side*(deep ? 7 : -8)+spread*(shift+.67*Math.Sin(phase-5*u))+
+                                (deep?9:15)*Math.Sin(phase*.66+u*7)*side;
+                            trail[j]=new PointF((float)x,(float)y);
+                        }
+                        filament.Width=k==6 ? 1.1f : .53f;
+                        Color tint=k==6 ? HermesTheme.Apricot : HermesTheme.Amber;
+                        Color lit=Color.FromArgb((int)((k==6 ? 125 : 57)*(1-Math.Abs(shift))),tint);
+                        Color edge=Color.FromArgb(0,tint);
+                        ribbon.InterpolationColors=new ColorBlend {
+                            Colors=new[]{edge,lit,lit,edge},
+                            Positions=new[]{0f,.17f,.83f,1f}
+                        };
+                        filament.Brush=ribbon;
+                        g.DrawLines(filament,trail);
+                        for(int m=0;m<7;m++)
+                        {
+                            double f=((m*.61803+k*.3827+t*(.046+.007*(k%5)))%1)*(trail.Length-1);
+                            int n=Math.Min(trail.Length-2,(int)f);
+                            float x=trail[n].X+(float)(f-n)*(trail[n+1].X-trail[n].X);
+                            float y=trail[n].Y+(float)(f-n)*(trail[n+1].Y-trail[n].Y);
+                            float fade=(float)Math.Sin(Math.PI*f/(trail.Length-1));
+                            float radius=fade*(.45f+.38f*(m%3)+pulse*.4f);
+                            if(m==0 && k%4==0 && radius>.2f) Flare(g,light,x,y,3*radius);
+                            else
+                            {
+                                light.Color=Color.FromArgb((int)(200*fade),m%2==0?HermesTheme.Apricot:HermesTheme.Ink);
+                                g.FillEllipse(light,x-radius,y-radius,2*radius,2*radius);
+                            }
+                        }
+                    }
+                }
+            }
+            g.Restore(state);
         }
 
         private void Stars(Graphics g, double t, float pulse)

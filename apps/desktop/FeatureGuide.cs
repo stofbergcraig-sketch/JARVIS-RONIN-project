@@ -311,7 +311,7 @@ namespace Hermes.Desktop
             "Orb colours|Settings > Orb effects > Orb colour",
             "Change the look|Switch to Triangle",
             "Living marble|Choose an emotion below to preview it.",
-            "Dream settings|Open dream settings. Dream starts after five idle minutes with " + RoninIdentity.Display + " visible on display 1.",
+            "Dream settings|Open dream settings. Dream starts after five idle minutes with " + RoninIdentity.Display + " visible on display 1. Move the mouse continuously for over two seconds, click or press Esc to return.",
             "Find a setting by voice|Open microphone and dictation",
             "Feature guide|What can you do for me?",
             "Change the orb by voice|Switch to Aura",

@@ -401,6 +401,14 @@ namespace Hermes.Core
             return prefix+string.Join(" ",facts.Take(count));
         }
 
+        internal static string InContext(string key,string answer)
+        {
+            if(!Author.IsMatch(key) || answer.Length>50)return answer;
+            string source;
+            if(Exact(key,out source)!=answer || source!="book")return answer;
+            return "The author is "+answer;
+        }
+
         internal static string Find(string key)
         {
             string ignored;
@@ -517,7 +525,7 @@ namespace Hermes.Core
                 string previous=OfflineLexicon.Question(OfflineKnowledge.Key(IntentRouter.CommandText(user.Text)));
                 if(Cite.IsMatch(previous)||Expand.IsMatch(previous)||Another.IsMatch(previous))continue;
                 answer=Exact(previous,out source);
-                if(answer==null || answer!=reply.Text)return null;
+                if(answer==null || (answer!=reply.Text && InContext(previous,answer)!=reply.Text))return null;
                 question=previous;
                 break;
             }

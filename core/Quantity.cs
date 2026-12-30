@@ -69,7 +69,7 @@ namespace Hermes.Core
                 {
                     string value = unclearForce.Groups[1].Value;
                     return new TurnResult(request.Id, TurnState.Unsupported,
-                        "I heard " + value + " kilograms. Did you mean kilonewtons? Please repeat the number and unit.",
+                        "Did you mean " + value + " kilonewtons? Please repeat the unit.",
                         pendingForceValue:value);
                 }
                 if (Regex.IsMatch(phrase, start + "mpc (?:in|to|into) " + pressure))

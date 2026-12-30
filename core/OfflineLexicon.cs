@@ -98,6 +98,10 @@ namespace Hermes.Core
             if(technical)return word;
             string before=input.Substring(0,m.Index);
             string after=input.Substring(m.Index+word.Length);
+            // Expand a sentence opener idiomatically. A definition of NGL
+            // on its own still gives the precise words of the abbreviation.
+            if(before.Length==0 && word.Equals("ngl",StringComparison.OrdinalIgnoreCase) &&
+                Regex.IsMatch(after,@"^,?\s+\w"))return "to be honest";
             if(!justWord && Literal.Contains(word))
             {
                 bool praise=Regex.IsMatch(before,@"\b(?:that|this|it|they)(?:'s| is| was| are| were) (?:so |really |absolutely )?$",RegexOptions.IgnoreCase) &&

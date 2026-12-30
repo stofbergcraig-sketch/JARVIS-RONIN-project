@@ -22,6 +22,14 @@
 - **Voice input and output differ.** The installer includes local English dictation and a multilingual recognition model. Start muted, enable the microphone deliberately, then review your draft before sending. This edition replies in text. The owner’s trained voice, recordings, private replies and personal data are excluded. Screenshots show the personal edition.
 - **Online features** including weather, live travel and web research need a connection. Confirm the destination before sharing data.
 
+## Dream Mode
+
+Keep the dashboard visible on display 1 with **Settings → Dream & startup → After 5 idle minutes on this PC** enabled. RONIN waits until the computer has been idle for five minutes and there is no active turn, open draft or blocking task. You can also say **Start Dream Mode**.
+
+Celestial and Deep Space feature an animated eclipse, flowing starlight and the current orb. Minimalist keeps a quieter clock. To return, move the mouse continuously for more than two seconds, click or press Esc. This display mode does not lock your computer.
+
+![Celestial Dream Mode with an illuminated planetary horizon and orbital trails](docs/images/ronin-dream.png)
+
 ## Explore the offline Workshop
 
 Type **Show the model catalogue** and search for **aircraft parts**, **car parts** or **everyday objects**. Drag to rotate, choose **Separate** to see the groups and **Rejoin** to put them back together. Try **Show off a jet engine and explode it**, then **Make it in Blender** if you have the native tools installed.

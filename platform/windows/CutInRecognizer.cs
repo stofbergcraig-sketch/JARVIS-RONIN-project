@@ -67,11 +67,22 @@ namespace Hermes.Platform
                     if (recognizer == IntPtr.Zero)
                     {
                         string root = AppDomain.CurrentDomain.BaseDirectory;
-                        Check(root, "sherpa-onnx.dll", "E3BDFCF391D71A7FD8824174A8FBF8CB2F846FFEBAA4F9C4BA7CF07760FD8972");
-                        Check(root, "sherpa-onnx-c-api.dll", "C031CFBAD3E293A07AD36657C00B2901414B69B813A80E5AE1262A082C1AAAC2");
-                        Check(root, "onnxruntime.dll", "DEC964AB1EE36CC9B0AE247D13B376627992FC57DEC0454354017AB8FD84F1EA");
-                        string model = Check(root, "speech/ronin-cut-in.onnx", "66CFDE4CE0B6DA9E1A4352E58F0C968F87DA23070CF229C81AE0D520CDDAD2A2");
-                        string tokens = Check(root, "speech/ronin-cut-in.txt", "1ADCE7866285E6A4AAC6208B120D5B8E4302B7CAE5F2AE541C343097773FD988");
+                        // Verify the runtime alongside the larger model. The worker
+                        // only reads local files. Join it before loading native code,
+                        // including on a missing or invalid model.
+                        var runtime = Task.Factory.StartNew(() => {
+                            Check(root, "sherpa-onnx.dll", "E3BDFCF391D71A7FD8824174A8FBF8CB2F846FFEBAA4F9C4BA7CF07760FD8972");
+                            Check(root, "sherpa-onnx-c-api.dll", "C031CFBAD3E293A07AD36657C00B2901414B69B813A80E5AE1262A082C1AAAC2");
+                            Check(root, "onnxruntime.dll", "DEC964AB1EE36CC9B0AE247D13B376627992FC57DEC0454354017AB8FD84F1EA");
+                        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                        string model, tokens;
+                        try
+                        {
+                            model = Check(root, "speech/ronin-cut-in.onnx", "66CFDE4CE0B6DA9E1A4352E58F0C968F87DA23070CF229C81AE0D520CDDAD2A2");
+                            tokens = Check(root, "speech/ronin-cut-in.txt", "1ADCE7866285E6A4AAC6208B120D5B8E4302B7CAE5F2AE541C343097773FD988");
+                        }
+                        finally { runtime.GetAwaiter().GetResult(); }
+                        if (requested != Volatile.Read(ref revision)) return false;
                         recognizer = Open(model, tokens);
                         if (recognizer == IntPtr.Zero) return false;
                         Read(recognizer, new float[9600]);

@@ -709,7 +709,10 @@ namespace Hermes.Platform
                 pending.Enrol = enrol;
                 pending.Meter = meter;
             }
-            if (pending.Join != null) pending.Join.More = pending.Continuation != null || spoken.Count != 0;
+            // Wake hands straight over to command capture. Finish a Stop already
+            // in progress before opening a new microphone session, as between clips.
+            if (pending.Join != null) pending.Join.More = mode == AudioMode.WakeCue ||
+                pending.Continuation != null || spoken.Count != 0;
             if (pending.AllowReplyInterruptions)
                 pending.EchoContext = ReplyInterruption.EchoContext(previousSpeech, pending.Text);
             if (mode == AudioMode.Capture) pending.EchoContext = previousSpeech;
@@ -848,7 +851,10 @@ namespace Hermes.Platform
             if (play != null)
             {
                 if (!work.AllowReplyInterruptions) return play(work.Token, status);
-                if (work.InterruptionPermission().Enabled && !CutInRecognizer.Ready) WindowsSpeech.PrimeInterruptions();
+                // The local detector owns the first complete word while it warms.
+                // Avoid spinning up a second decoder in competition with it.
+                if (work.InterruptionPermission().Enabled && !CutInRecognizer.Ready && CutInRecognizer.PendingPrimary == null)
+                    WindowsSpeech.PrimeInterruptions();
                 return ReplyInterruption.Play(play,
                     (token, update, interrupt) => ListenWhileSpeaking(work, token, update, interrupt),
                     work.Token, status, work.Join, work.Timing);
@@ -1305,7 +1311,8 @@ namespace Hermes.Platform
                 CommandsOnly = commandsOnly;
                 Recording = recording;
                 AllowReplyInterruptions = allowReplyInterruptions;
-                if (mode == AudioMode.Speak && allowReplyInterruptions) Join = new ReplyInterruption.ClipJoin();
+                if (allowReplyInterruptions && (mode == AudioMode.Speak || mode == AudioMode.WakeCue))
+                    Join = new ReplyInterruption.ClipJoin();
                 Diagnostic = diagnostic;
                 if (held) Release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 source = new CancellationTokenSource();
