@@ -20,3 +20,6 @@ ronin-*-v2.wav
 *.wav
 .env
 /web-release/
+
+/core/wordnet.pack
+/core/surfaces.pack

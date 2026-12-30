@@ -26,13 +26,15 @@ cad = json.loads(source)
 if cad["units"]!="mm" or cad["axes"]!="Z-up" or cad["schema"]!=1:
     raise ValueError("Axis mismatch")
 parts = cad["parts"]
-if not 1 < len(parts) <= 48 or sum(len(p["vertices"]) for p in parts)>375000:
+if not (1 if cad["kind"]=="surface" else 2) <= len(parts) <= 48 or sum(len(p["vertices"]) for p in parts)>375000:
     raise ValueError("An assembly with separate parts is required")
 kind = cad["kind"]
 profile = {
     "bracket": ("Wall bracket", "bolt1", 158, 105, 17),
     "gearbox": ("Two-stage gearbox", "inpinion", -116, -67, 25),
     "pulley": ("Flanged pulley", "bush", -75, -20, 16),
+    "surface": (cad.get("studyTitle","Reference mesh"), parts[0]["id"], -130, 216 if len(parts)==1 else -27, 18),
+    "catalogue": (cad.get("studyTitle", "Workshop study"), parts[0]["id"], -120, -68, 23),
     "step": ("STEP assembly", parts[0]["id"], -120, -68, 23),
 }
 title, target_id, start_angle, end_angle, elevation = profile[kind]
@@ -43,7 +45,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.name = "RONIN  /  " + title
 scene["assembly_sha256"] = fingerprint
-scene["provenance"] = "Imported solids, illustrative motion" if kind=="step" else "Illustrative study, not a certified design"
+scene["provenance"] = "CC0 mesh, illustrative reference scale" if kind=="surface" else "Imported solids, illustrative motion" if kind=="step" else "Illustrative study, not a certified design"
 scene.unit_settings.system = "METRIC"
 scene.unit_settings.length_unit = "MILLIMETERS"
 scene.render.engine = "CYCLES"
@@ -66,8 +68,8 @@ world.inputs["Color"].default_value = (0.22, 0.25, 0.31, 1)
 world.inputs["Strength"].default_value = 0.40
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
-for at, label in [(1,"Overture"),(37,"Assembled"),(65,"Separate"),(132,focus_part["name"]),
-                  (188,"Reassemble"),(251,"Final position")]:
+for at, label in [(1,"Overture"),(37,"Assembled"),(65,"Turntable" if len(parts)==1 else "Separate"),(132,focus_part["name"]),
+                  (188,"Profile" if len(parts)==1 else "Reassemble"),(251,"Final position")]:
     scene.timeline_markers.new(label, frame=at)
 scene["cue"] = focus_part["detail"]
 
@@ -200,7 +202,7 @@ for p in parts:
     body["id"], body["parent_id"], body["function"] = p["id"],p["parent"],p["detail"]
     body["origin_mm"], body["explode_mm"], body["volume_mm3"] = p["origin"],p["travel"],p["volume"]
     objects[p["id"]] = body
-    if kind != "step" and p["id"] not in {"mount", "base", "lid"}:
+    if kind not in ("step","catalogue","surface") and p["id"] not in {"mount", "base", "lid"}:
         # Small optical edge highlights, leaving the source mesh and centres intact.
         radius = min(.00035, min(max(x)-min(x) for x in zip(*vertices))*.035)
         if radius>.00001:
@@ -280,9 +282,9 @@ def caption(name,words,x,y,size,material):
     label.location=overlay_point(x,y)
     return label
 caption("Classification","R O N I N     /     " + ("S T E P" if kind=="step" else "S T U D I O"),.052,.928,.013,gold)
-caption("Title",title,.051,.865,.032,ivory)
-caption("Provenance","Imported  /  inferred motion" if kind=="step" else "Illustrative study",.052,.057,.0155,ivory)
-caption("Index",str(len(parts))+"  PARTS",.857,.057,.013,gold)
+caption("Title",title,.051,.865,min(.032,.84/max(len(title),1)),ivory)
+caption("Provenance","CC0  /  reference mesh" if kind=="surface" else "Imported  /  inferred motion" if kind=="step" else "Illustrative study",.052,.057,.0155,ivory)
+caption("Index",str(len(parts))+("  MESH" if len(parts)==1 else "  GROUPS" if kind=="surface" else "  PARTS"),.857,.057,.013,gold)
 if cut_ids:
     note=caption("Section","C U T A W A Y",.052,.117,.012,gold)
     for f,hidden in [(1,True),(251,True),(252,False)]:
@@ -297,7 +299,7 @@ def feature(label):
         label.keyframe_insert("hide_viewport",frame=f)
     return label
 feature(caption("Component",focus_part["name"],.052,.234,.021,ivory))
-feature(caption("Surface",("UNVERIFIED" if kind=="step" else focus_part["finish"].upper()+"  /  FINISH"),.052,.188,.014,gold))
+feature(caption("Surface",("REFERENCE SCALE" if kind=="surface" else "UNVERIFIED" if kind=="step" else focus_part["finish"].upper()+"  /  FINISH"),.052,.188,.014,gold))
 def segment(label):
     data=bpy.data.curves.new(label,"CURVE")
     data.dimensions="3D"
@@ -321,6 +323,7 @@ pivot=overlay_point(.231,.277)
 aim(segment("Anchor"),overlay_point(.052,.277),pivot)
 arrow=segment("Leader")
 spot=feature(caption("Pin","+ ",.5,.5,.018,gold))
+spot_name=spot.name  # Blender disambiguates part names such as Pin.
 spot.data.align_x="CENTER"
 spot.data.body="+"
 
@@ -416,7 +419,7 @@ for f in range(1,frames+1):
                 raise ValueError("Clipping plane")
             margin=min(margin,x,y,1-x,1-y)
     if 129<=f<=190:
-        outline=scene.objects["Pin"].matrix_world.translation
+        outline=scene.objects[spot_name].matrix_world.translation
         target=models[target_id].matrix_world.translation
         diff=world_to_camera_view(scene,cam,outline)-world_to_camera_view(scene,cam,target)
         point_error=max(point_error,abs(diff.x),abs(diff.y))

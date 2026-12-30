@@ -4,7 +4,9 @@ This Windows 11 x64 preview supports local commands and text replies. The setup 
 
 ## Clean build
 
-Use a fresh local checkout and a standard Windows account. Install Windows updates for .NET Framework 4.8.1 and Windows SQLite. Use PowerShell 7.2 or newer, Node.js 24 with npm, and Inno Setup 6 for packaging. Internet access is required for uncached dependencies. WebView2 and the Visual C++ x64 runtime support scenes and native components.
+Use a fresh local checkout and a standard Windows account. Install Windows updates for .NET Framework 4.8.1 and Windows SQLite. Use PowerShell 7.2 or newer, Git, Python 3.11 or newer, Node.js 24 with npm, and Inno Setup 6 for packaging. Internet access is required for uncached dependencies. WebView2 and the Visual C++ x64 runtime support scenes and native components.
+
+The build restores the [offline resources](docs/OFFLINE-UPDATE.md) with `scripts/restore-offline.py`. It verifies the WordNet archive and selected model data, caches the inputs in `local/offline` and creates `core/wordnet.pack` and `core/surfaces.pack`. Keep the generated files out of Git. See [sources and credits](docs/OFFLINE-SOURCES.md).
 
 From the project root, run these commands individually. Stop if any command fails.
 

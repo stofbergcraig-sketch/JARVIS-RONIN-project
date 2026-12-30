@@ -117,7 +117,7 @@ namespace Hermes.Core
 
         internal static CadDesign Edit(string text,CadDesign old)
         {
-            if(old==null||old.Kind=="step"||text.Length>230)return null;
+            if(old==null||!old.Editable||text.Length>230)return null;
             string q=Normal(text);
             var metal=Regex.Match(q,@"^(?:make|change|set|switch) (?:this |that |the )?(?:material|housing|bracket|pulley|casing|finish|it|body|drum)(?: to| into)? "+Metal+"$");
             if(metal.Success)

@@ -62,15 +62,39 @@ namespace Hermes.Core
             if(Regex.IsMatch(target,@"^(?:(?:the |this |current |open )+)(?:page|site|website)$"))return new VisualRequest(VisualMode.ExistingPage);
             if(Regex.IsMatch(target,@"^(?:the )?blender (?:website|manual|documentation|reference manual)$"))
                 return new VisualRequest(VisualMode.Manual);
-            if(Regex.IsMatch(target,@"^(?:(?:your |my )?(?:cad|research|online research|engineering|mechanical engineering|drawing) (?:skills?|abilities|capabilities)|(?:your |online )?research |(?:the |a )?topic |what you know |(?:this|the) (?:song|music|track)|(?:a |the )?(?:movie|flight) (?:to|from))"))return null;
+            if(Regex.IsMatch(target,@"^(?:(?:your |my )?(?:cad|research|online research|engineering|mechanical engineering|drawing) (?:skills?|abilities|capabilities)|(?:your |online )?research |(?:the |a )?topic |what you know |(?:this|the) (?:song|music|track(?! rod\b))|(?:a |the )?(?:movie|flight) (?:to|from))"))return null;
             string subject=Regex.Replace(target,@"^(?:how |what makes |the inside of |inside |the internals of )?(?:an? |the )?","");
+            // Preserve the original CPU walkthrough. Explicit requests for a
+            // 3D model or exploded view still select the desktop assembly.
+            if(verb=="show off" && (subject=="computer"||subject=="pc"||subject=="computers"))
+                return new VisualRequest(VisualMode.Diagram,subject,ConceptScene.For(subject));
+            // In a noun phrase, "public works" and "piece of work" are complete
+            // subjects. Only discard a trailing verb after checking that reading.
+            if((verb=="show off" || verb.StartsWith("visual",StringComparison.Ordinal)) &&
+                !target.StartsWith("how ",StringComparison.Ordinal) && Regex.IsMatch(subject,@" (?:works?|ticks?)$"))
+            {
+                var complete=ConceptScene.Offline(subject);
+                if(complete!=null)return new VisualRequest(VisualMode.Diagram,subject,complete);
+            }
             subject=Regex.Replace(subject,@"(?: works?| ticks?| in (?:3d|detail)| is made| from the inside)$","").Trim();
+            if(verb=="show off" && !target.StartsWith("how ",StringComparison.Ordinal) &&
+                !Regex.IsMatch(target,@" (?:works?|ticks?|is made)$"))
+            {
+                var built=EngineeringModel.Demo.Make(subject);
+                if(built!=null && !Regex.IsMatch(subject,@"^(?:|something|part|product|assembly|model)$"))
+                    return new VisualRequest(VisualMode.Assembly,subject,null,built);
+            }
             var map=ConceptScene.For(subject);
             if(map!=null)return new VisualRequest(VisualMode.Diagram,subject,map);
             if(!Regex.IsMatch(subject,@"^(?:|something|part|product|assembly|model)$"))
             {
                 var demo=EngineeringModel.Demo.Make(subject);
                 if(demo!=null)return new VisualRequest(VisualMode.Assembly,subject,null,demo);
+            }
+            if(verb=="show off" || verb.StartsWith("visual",StringComparison.Ordinal))
+            {
+                map=ConceptScene.Offline(subject);
+                if(map!=null)return new VisualRequest(VisualMode.Diagram,subject,map);
             }
             if(verb=="break down" || verb.StartsWith("show me ",StringComparison.Ordinal))return null;
             if(!PublicSubject(subject))return new VisualRequest(VisualMode.Private);

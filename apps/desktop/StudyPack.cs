@@ -84,6 +84,8 @@ namespace Hermes.Desktop
         internal static string Make(string profile,WorkshopStudy model,bool gif,int width,int count,bool exploded,CancellationToken token,Action<string> status,Action<int> rendered=null)
         {
             token.ThrowIfCancellationRequested();
+            if(!gif && model.Design!=null && model.Design.Kind=="surface")
+                throw new InvalidDataException("Reference meshes cannot supply cutting lists.");
             if(model.Sketch || model.Parts.Length>64 || model.Triangles>150000)
                 throw new InvalidDataException("Use a built design with up to 64 parts and 150,000 triangles.");
             string output=EngineeringWorker.Workspace(profile,gif?"spin":"pack");

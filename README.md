@@ -8,7 +8,7 @@
 
 ## Install
 
-1. Download **RONIN-Community-Web-Setup.exe** (14 MB). This preview is unsigned. Compare the output of `Get-FileHash .\RONIN-Community-Web-Setup.exe` with the linked checksum. Keep Windows protections on.
+1. Download **RONIN-Community-Web-Setup.exe** (49.6 MB). This preview is unsigned. Compare the output of `Get-FileHash .\RONIN-Community-Web-Setup.exe` with the linked checksum. Keep Windows protections on.
 2. Run setup on an updated Windows 11 x64 PC. It needs .NET Framework 4.8.1 and the Windows SQLite component. It downloads **372 MB** of verified recognition models from Hugging Face, even if you deselect the optional components.
 3. Keep **Microsoft components** and **Ollama and Qwen** selected for 3D scenes, dictation and local AI chat. Allow 12 GB of free disk space for AI setup. A new Ollama installation and Qwen 3.5 4B can download about 6.5 GB. Microsoft may ask for permission. Existing supported components are reused.
 4. Choose **FreeCAD** and **Blender** for native engineering files, or **Node.js** to enable Local Link. These tools need additional disk space. Installation does not pair a phone.
@@ -21,6 +21,16 @@
 - **Keep at least 4 GB of RAM available.** Cold Qwen requests check for 4,300 MiB of available system memory and 3,600 MiB of free video memory on GPU. CPU startup can require 7,200 MiB of available system memory.
 - **Voice input and output differ.** The installer includes local English dictation and a multilingual recognition model. Start muted, enable the microphone deliberately, then review your draft before sending. This edition replies in text. The owner’s trained voice, recordings, private replies and personal data are excluded. Screenshots show the personal edition.
 - **Online features** including weather, live travel and web research need a connection. Confirm the destination before sharing data.
+
+## Explore the offline Workshop
+
+Type **Show the model catalogue** and search for **aircraft parts**, **car parts** or **everyday objects**. Drag to rotate, choose **Separate** to see the groups and **Rejoin** to put them back together. Try **Show off a jet engine and explode it**, then **Make it in Blender** if you have the native tools installed.
+
+![Jet engine separated into 28 parts in the RONIN catalogue](docs/images/ronin-jet-engine.png)
+
+The catalogue includes 836 solid designs and 5,297 reference models. Of those 6,133 entries, 4,164 have separate parts or groups. The offline quiz now has **16,784 questions**. You can also ask for definitions, synonyms and plain-English explanations of slang.
+
+[Workshop examples and test results](docs/OFFLINE-UPDATE.md) · [Data sources and credits](docs/OFFLINE-SOURCES.md)
 
 ## Controls
 
@@ -42,7 +52,7 @@ All eight dashboard panels start collapsed. Expand **PC controls** to pin up to 
 
 | Say or type | What to check |
 |---|---|
-| What is Muay Thai? | A local answer from the 3,133-entry knowledge bank |
+| What is Muay Thai? | An answer from the offline knowledge bank |
 | Quiz me on thermodynamics | Ask for a hint, repeat the question or move to the next one |
 | What did I ask three messages ago? | Recall up to five recent eligible exchanges in local chat, including calculations |
 | What’s tomorrow morning looking like? | Calendar entries and the same local times in the briefing |
@@ -65,4 +75,4 @@ Settings and local history are separate from the original personal edition. Back
 
 ## Limits and licensing
 
-This is a community preview. The 525 built-in assemblies include dimensional variants and are illustrative. Verify real parts and loads independently. External services can change. See the [software credits](installer/NOTICES.md), [map sources](docs/ATLAS.md) and [development checks](DEVELOPMENT.md). Upstream components retain their own terms. No separate general redistribution licence has been added.
+This is a community preview. Workshop models are illustrative. Separate mesh groups may represent details of a single part. Verify real parts and loads independently. External services can change. See the [software credits](installer/NOTICES.md), [map sources](docs/ATLAS.md) and [development checks](DEVELOPMENT.md). Upstream components retain their own terms. No separate general redistribution licence has been added.

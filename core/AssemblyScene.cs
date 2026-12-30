@@ -39,12 +39,23 @@ namespace Hermes.Core
             return result;
         }
 
-        internal ScenePlan Showcase(string title,string explanation,string source)
+        private static readonly Regex Casing=new Regex(@"(?i)\b(?:outer|case|barrel|body|shell|housing|cover|surround|tyre|rim|frame|drum|skin|roof|glazing|bonnet|door|cowling|casing|nacelle|shroud|windows|liner|fairing|grille|wheel arches|bumper|sill|boot lid|bypass duct|exhaust nozzle|manifold)\b");
+        private static readonly Regex DarkParts=new Regex(@"(?i)\b(?:skin seal|seam seal|left button|right button|glide pads|switches|centre spine|sensor chip|function keys|modifier keys|base plate|home row|switch plate|lower shell|tyre|rubber|pleat|belt|brush|insulator|windscreen|window|windows|glazing|cockpit glass|grille|bezel|screen|pillar|guard|baffle|crankcase|mount|contact pad|panel gap|exhaust nozzle|fan disk|cam cover|rocker covers|terminal block|fan shroud|battery pack|exhaust pipe)\b");
+        private static readonly Regex AccentParts=new Regex(@"(?i)\b(?:circuit board|logic board|sensor board|scroll wheel|pull tab|hub|inner race|bush|ball|flange|cap|gear|coil|reflector|nut|spark plug|winglet|core|rotor|guide vanes|stator|drive|nozzle|main shaft|charging module|shaft|pinion|injector|spokes|fuel nozzles|fuel manifold|splitter|inlet lip|spark plugs|sprocket bolts|pulley bolts|escape key|enter key|space bar|arrow keys|switch plunger|wheel spindle|cover ribs|cam sprocket|contacts|hinge|conductor|flywheel|gearbox|heat sink)\b");
+        private static readonly Regex WarmParts=new Regex(@"(?i)\b(?:connecting rods?|rod|winding|combustor|burner|brake disc|tail lamp|wire|timing pulley|fuel rail|turbine|exhaust runners|exhaust collector|terminals?)\b");
+        private static string FinishFor(string name)
+        {
+            if(DarkParts.IsMatch(name))return "graphite";
+            if(WarmParts.IsMatch(name))return "copper";
+            if(AccentParts.IsMatch(name))return "brass";
+            return Casing.IsMatch(name)?"aluminium":"titanium";
+        }
+
+        internal ScenePlan Showcase(string title,string explanation,string source,bool surfaceModel=false)
         {
             var records=new List<object>();
+            var descriptions=new string[Parts.Length];
             var ids=new List<string>();
-            var gold=new Regex("inner|bush|ring|ball|flange|cap|gear|coil|reflector|hub|nut",RegexOptions.IgnoreCase);
-            var shell=new Regex("outer|case|barrel|body|shell|housing|surround|tyre|rim|frame|drum",RegexOptions.IgnoreCase);
             int cut=-1;
             for(int i=0;i<Parts.Length;i++)
             {
@@ -52,34 +63,55 @@ namespace Hermes.Core
                 var faces=part.Faces.SelectMany(f=>new[]{f.A,f.B,f.C}).ToArray();
                 var name=ScenePlan.Clean(part.Name,80);
                 var id="p"+i.ToString(CultureInfo.InvariantCulture);
-                bool cover=shell.IsMatch(name);
+                bool cover=Casing.IsMatch(name);
                 if(cover && cut<0)cut=i;
                 ids.Add(id);
+                descriptions[i]=DescribePiece(i,title,surfaceModel);
                 records.Add(new {id,name,faces,travel=Coordinates(part.Offset),cover,
-                    finish=name=="Drawn body"?"lacquer":name=="Seam seal"?"graphite":
-                        name=="Pull tab"||gold.IsMatch(name)?"brass":"titanium",detail=PartPurpose(name)});
+                    finish=name=="Drawn body"?"lacquer":FinishFor(name),detail=descriptions[i]});
             }
-            var data=SceneAsset.Json("data",new {positions=Positions.SelectMany(Coordinates).ToArray(),parts=records,
-                extent=Coordinates(Dimensions),units="mm",note="Illustrative geometry and finishes"});
+            // Show the nose, grille or fan face first. Keep the authored
+            // orientation of imported files and all other demonstrations.
+            bool noseFirst=!surfaceModel && Parts.Any(p=>p.Name=="Inlet lip"||p.Name=="Bonnet"||p.Name=="Port cockpit glass"||p.Name=="Fan shroud");
+            bool flatKeys=!surfaceModel && Parts.Any(p=>p.Name=="Function keys");
+            var data=SceneAsset.Json("data",new {noseFirst,flatKeys,positions=Positions.SelectMany(Coordinates).ToArray(),parts=records,
+                extent=Coordinates(Dimensions),units="mm",reference=surfaceModel,note="Illustrative geometry and finishes"});
             var image=new SceneAsset("elevation","image/png",Profile());
-            var programme=new List<SceneBeat>{new SceneBeat("In assembly",explanation,5.6,53)};
+            var programme=new List<SceneBeat>{new SceneBeat(surfaceModel?"Shape study":"In assembly",explanation,5.6,flatKeys?16:noseFirst?-46:53,pitch:flatKeys?38:18)};
+            if(surfaceModel && Parts.Length==1)
+            {
+                programme.Add(new SceneBeat("Profile","Rotate the view to inspect the outline and proportions.",5.6,133));
+                programme.Add(new SceneBeat("Detail","This is an illustrative surface at reference scale.",5.4,212));
+            }
             if(Parts.Length>1)
             {
                 if(cut>=0)programme.Add(new SceneBeat("Through the casing",
-                    "Only the outer parts turn transparent. The geometry inside stays in place.",5.4,36,0,true));
-                programme.Add(new SceneBeat("Exploded view",
-                    "Each part keeps its own shape. Drag the separation slider to check how the assembly fits together.",7,32,1));
-                programme.Add(new SceneBeat(Parts[0].Name,PartPurpose(Parts[0].Name),5.8,24,.83,false,ids[0],9,1.03));
-                programme.Add(new SceneBeat("Back in position","The components are back in their original positions.",5.2,61));
+                    "Only the outer parts turn transparent. The geometry inside stays in place.",5.4,noseFirst?-27:36,0,true));
+                programme.Add(new SceneBeat(surfaceModel?"Separate mesh groups":"Exploded view",
+                    surfaceModel?"The original surface groups move apart. Their spacing is illustrative.":
+                    "Each part keeps its own shape. Drag the separation slider to check how the assembly fits together.",7,flatKeys?17:noseFirst?-23:32,1,pitch:flatKeys?22:18));
+                programme.Add(new SceneBeat(Parts[0].Name,descriptions[0],5.8,24,.83,false,ids[0],9,1.03));
+                programme.Add(new SceneBeat("Back in position","The components are back in their original positions.",5.2,flatKeys?-17:noseFirst?-62:61,pitch:flatKeys?44:18));
             }
-            return new ScenePlan("assembly",title,source,"Illustration only · no load rating",ids,new[]{data,image},programme.ToArray())
-                .Describe(Parts.Select((p,i)=>new StudioPart(ids[i],p.Name,PartPurpose(p.Name))));
+            return new ScenePlan("assembly",title,source,surfaceModel?"CC0 surface illustration · reference scale":"Illustration only · no load rating",ids,new[]{data,image},programme.ToArray())
+                .Describe(Parts.Select((p,i)=>new StudioPart(ids[i],p.Name,descriptions[i])));
         }
 
         private static string PartPurpose(string name)
         {
             switch(name.ToLowerInvariant())
             {
+                case "palm shell":return "The upper shell carries the palm load into the base, leaving the front buttons free to move.";
+                case "scroll wheel":return "Turning the wheel drives an encoder. Its pulses tell the computer how far to scroll.";
+                case "switch plate":return "The plate holds the switches in position as fingers press the keys.";
+                case "printed circuit board":return "Conductive tracks connect the components. On a keyboard, the controller reads the key switches through this board.";
+                case "optical sensor board":return "The sensor compares successive views of the surface to measure motion.";
+                case "crankshaft":return "Offset crankpins turn the motion of the pistons into rotation.";
+                case "cylinder head":return "The head closes the tops of the cylinders and carries passages for gas flow.";
+                case "bonnet":return "The hinged front panel provides access to the compartment below.";
+                case "battery pack":return "The pack stores energy in connected cells and supplies the electrical load.";
+                case "cabin skin":return "The fuselage shell surrounds the cabin and carries part of the pressure load.";
+                case "vertical fin":return "The fixed tail fin helps the aircraft align with the airflow.";
                 case "inner race":return "The inner ring sits on the shaft. Its track guides the balls around the axis.";
                 case "outer race":return "The outer ring locates the bearing in the housing and transfers load into it.";
                 case "shaft":return "The shaft carries the rotating parts on a shared axis.";
@@ -93,8 +125,8 @@ namespace Hermes.Core
                 case "hub":return "The hub joins the wheel to its axis.";
                 case "coil": case "voice coil":return "Current through the coil drives the moving assembly.";
             }
-            if(Regex.IsMatch(name,@"^Ball [0-9]+$"))return "This rolling element carries load between the two rings.";
-            return "Select another part to compare its position, or isolate this one for a closer look.";
+            if(name=="ball")return "This rolling element carries load between the two rings.";
+            return null;
         }
 
         // Orthographic card derived from the assembled geometry, never a stock image.

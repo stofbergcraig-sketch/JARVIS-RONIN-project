@@ -102,6 +102,32 @@ namespace Hermes.Core
             return countryNames.Value.Contains(Common(key)) ||
                 (key.StartsWith("the ",StringComparison.Ordinal) && countryNames.Value.Contains(Common(key.Substring(4))));
         }
+        // Reuse the installed GeoNames snapshot, without starting the renderer or
+        // treating the most populous match as proof of a unique country.
+        private static readonly Lazy<Dictionary<string,string>> cityCountries=
+            new Lazy<Dictionary<string,string>>(()=> {
+                var byName=new Dictionary<string,string>(StringComparer.Ordinal);
+                using(var stream=Open("Atlas"))
+                using(var zip=new ZipArchive(stream,ZipArchiveMode.Read))
+                {
+                    var countries=Read(zip,"names.tsv").ToDictionary(r=>r[0],r=>r[2]);
+                    foreach(var row in Read(zip,"places.tsv"))
+                    {
+                        if(row[0]!="P" && row[0]!="K")continue;
+                        string name=Key(row[2]),nation,existing;
+                        if(name.Length<3 || !countries.TryGetValue(row[4],out nation))continue;
+                        if(byName.TryGetValue(name,out existing) && existing!=nation)nation="";
+                        byName[name]=nation;
+                    }
+                }
+                return byName;
+            });
+        internal static string CityCountry(string city)
+        {
+            string match;
+            if(!cityCountries.Value.TryGetValue(Key(city),out match))return null;
+            return match.Length==0?"I found that name in more than one country. Which region do you mean?":match+".";
+        }
         internal static Atlas Book { get{return loaded.Value;} }
         private readonly Dictionary<string,List<Place>> match=new Dictionary<string,List<Place>>(StringComparer.Ordinal);
         private readonly Dictionary<string,string[]> nations=new Dictionary<string,string[]>(StringComparer.Ordinal);

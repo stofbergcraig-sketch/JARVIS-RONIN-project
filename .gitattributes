@@ -6,3 +6,8 @@ platform/windows/stop-acoustics.txt text eol=lf
 *.txt text eol=lf
 *.iss text eol=lf
 *.yml text eol=lf
+
+*.tsv text eol=lf
+*.py text eol=lf
+# Preserve empty final fields in six-column records.
+core/reference.tsv whitespace=-blank-at-eol

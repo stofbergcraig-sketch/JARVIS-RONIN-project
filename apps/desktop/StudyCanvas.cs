@@ -36,6 +36,7 @@ namespace Hermes.Desktop
         internal Action<string> PickHint {get;set;}
         internal bool Ready {get{return frame!=null && drawn==revision;}}
         internal float Yaw {get{return yaw;}}
+        internal bool Catalogue {get;set;}
         internal StudyCanvas()
         {
             DoubleBuffered=true;
@@ -48,6 +49,11 @@ namespace Hermes.Desktop
         internal void Model(WorkshopStudy study,bool reset)
         {
             StopPreview();
+            if(Catalogue && study!=source)
+            {
+                if(picture!=null){picture.Dispose();picture=null;}
+                frame=null;Invalidate();
+            }
             source=study;highlight=other=-1;a=b=null;distance=null;
             if(reset){spread=0;ResetView();}
             else Redraw();
@@ -55,6 +61,7 @@ namespace Hermes.Desktop
         internal void ResetView()
         {
             if(turnFrames!=0)Turntable(turnFrames);
+            else if(Catalogue)Aim(-.66f,.4f);
             else Aim(source!=null && source.Design!=null && source.Design.Kind=="bracket"?2.52f:.62f,.5f);
         }
         internal void Aim(float angle,float tilt)
@@ -151,7 +158,7 @@ namespace Hermes.Desktop
         {
             // The preview may already be rotating. Sample both actions from
             // the existing clock and let the single mesh worker finish.
-            if(turnFrames==0 || !Visible || !IsHandleCreated || !DesktopButton.SurfaceMotionEnabled)
+            if((turnFrames==0 && !Catalogue) || !Visible || !IsHandleCreated || !DesktopButton.SurfaceMotionEnabled)
             {separationStart=0;spread=amount;Redraw();return;}
             separationFrom=spread;separationTo=amount;
             separationStart=Stopwatch.GetTimestamp();StartClock();
@@ -244,7 +251,7 @@ namespace Hermes.Desktop
             var g=e.Graphics;
             if(picture==null)
             {
-                TextRenderer.DrawText(g,source==null?"Select a design":"Rendering…",Font,ClientRectangle,Paper.Note,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);return;
+                TextRenderer.DrawText(g,source==null?(Catalogue?"No matching model":"Select a design"):"Rendering…",Font,ClientRectangle,Paper.Note,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);return;
             }
             g.InterpolationMode=InterpolationMode.HighQualityBilinear;
             var bounds=ClientRectangle;

@@ -15,7 +15,22 @@ namespace Hermes.Core
             // fasteners or manufacturing specifications. Distances are mm.
             private static readonly Lazy<Dictionary<string,Func<Demo>>> Catalogue =
                 new Lazy<Dictionary<string,Func<Demo>>>(BuildCatalogue);
-            internal static IEnumerable<string> CatalogueNames { get { return Catalogue.Value.Keys; } }
+            internal static IEnumerable<string> CatalogueNames { get { return Catalogue.Value.Keys.Concat(Families.SelectMany(m=>m.Sizes())); } }
+            internal static IEnumerable<string> RecommendedNames { get { return Catalogue.Value.Keys.Concat(Families.Select(m=>m.Usual)); } }
+            internal static string[] PickerNames()
+            {
+                return new[]{"Mechanical pen","Aeroplane engine","Drinks can","Camera lens","Ball bearing",
+                    "Spur gear","Belt pulley","Skate wheel","Cable reel","Yo-yo","LED torch","Electric motor","Speaker driver"}
+                    .Concat(RecommendedNames).Concat(SurfaceNames).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            }
+            internal static string SectionOf(string title)
+            {
+                if(title.StartsWith(SurfacePrefix,StringComparison.OrdinalIgnoreCase))return "3D studies";
+                int x,z;
+                var family=LookupSize(title,out x,out z);
+                if(family!=null)return family.Section;
+                return Regex.IsMatch(title,@"^(?:Aeroplane engine|Turbojet|Turboprop|Ducted fan|Axial compressor)$")?"Aircraft":"Components";
+            }
             private Demo(string title,string detail,Action<Demo> draw)
             {
                 Title=title; Explanation=detail; draw(this); Mesh=Assembled();
@@ -65,23 +80,80 @@ namespace Hermes.Core
                                 d=>d.Coupling(kind,inlet,outlet));
                 return items;
             }
+            private static string ModelKey(string value)
+            {
+                var q=Regex.Replace(value.Trim().ToLowerInvariant().Replace('×','x'),@"(?<=\d) ?(?:by|x) ?(?=\d)"," x ");
+                q=Regex.Replace(q,@"\bmillimet(?:res|ers)\b","mm");
+                switch(q)
+                {
+                    case "pen":case "click pen":case "biro":case "ballpoint pen":case "retractable pen":case "ball point pen":return "mechanical pen";
+                    case "propelling pencil":case "clutch pencil":return "mechanical pencil";
+                    case "aeroplane jet engine":case "turbo fan":case "jet engine":case "airplane engine":case "aeroplane turbine":
+                    case "aircraft engine":case "plane engine":case "airliner engine":case "turbofan":case "turbofan engine":case "jet turbine":
+                    case "air plane engine":case "aero plane engine":case "aircraft jet engine":case "jet engines":case "airplane jet engine":
+                    case "turbofan jet engine":case "turbo fan engine":case "jet motor":case "jet turbine engine":return "aeroplane engine";
+                    case "turbojet engine":case "turbo jet engine":return "turbojet";
+                    case "turboprop engine":case "turbo prop engine":return "turboprop";
+                    case "screwdriver":return "precision screwdriver";
+                    case "nut and bolt":case "bolt":case "bolt assembly":return "hex bolt";
+                }
+                return q;
+            }
+            internal static string[] Browse(string filter,IEnumerable<string> catalogue)
+            {
+                string q=ModelKey(filter);
+                if(q.Length==0)return catalogue.ToArray();
+                string section=Regex.IsMatch(q,@"^(?:aviation|planes|aircraft|airplanes|aeroplanes|(?:aircraft|air ?plane|aero ?plane|plane|jet) (?:components|parts|systems))$")?"Aircraft":
+                    Regex.IsMatch(q,@"^(?:automotive|cars|vehicles|(?:automobile|vehicle|auto|car) (?:components|parts|systems))$")?"Cars":
+                    q=="everyday" || q=="everyday objects"?"Everyday":q=="components"?"Components":q=="3d studies"?"3D studies":null;
+                if(section!=null)return catalogue.Where(name=>SectionOf(name)==section).ToArray();
+                int x,z;
+                var sized=LookupSize(q,out x,out z);
+                if(sized!=null)return new[]{sized.Title(x,z)};
+                StudyGrid direct;
+                string preferred=MatchStudy(q,out direct)?direct.Usual:null;
+                string[] words=q.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);
+                Func<string,bool> contains=name=>{
+                    foreach(var word in words)
+                        if(name.IndexOf(word,StringComparison.OrdinalIgnoreCase)<0)return false;
+                    return true;
+                };
+                var order=StringComparer.OrdinalIgnoreCase;
+                var choices=new List<string>();
+                if(preferred!=null)choices.Add(preferred);
+                var results=catalogue.Where(contains).ToArray();
+                choices.AddRange(results.Where(name=>order.Equals(name,q)));
+                if(preferred==null && surfaces.Value.ContainsKey(SurfaceAlias(q)))
+                    choices.Add(SurfacePrefix+surfaces.Value[SurfaceAlias(q)].Title);
+                choices.AddRange(Studies.Value.Where(p=>contains(p.Key)).Select(p=>p.Value).Distinct().OrderBy(m=>m.Name.Length).Select(m=>m.Usual));
+                choices.AddRange(results);
+                if(q=="aeroplane engine")
+                {
+                    choices.AddRange(catalogue.Where(name=>SectionOf(name)=="Aircraft" &&
+                        Regex.IsMatch(name,@"(?i)\b(?:turbojet|turboprop|turboshaft|compressor|ducted fan|jet fan|turbine|combustion|afterburner|engine|stator|combustor|bypass duct|thrust reverser)\b")));
+                }
+                // A partial dimension such as "mouse 115" is meaningful even
+                // when it doesn't match the single size on the first page.
+                var partial=Regex.Match(q,@"^(.+?) ([0-9]{1,5})(?: x(?: [0-9]{0,5})?)?$");
+                if(partial.Success && MatchStudy(partial.Groups[1].Value,out direct))
+                {
+                    var tail=q.Substring(partial.Groups[1].Length);
+                    choices.AddRange(direct.Sizes().Where(n=>n.Substring(direct.Name.Length).StartsWith(tail,StringComparison.OrdinalIgnoreCase)));
+                }
+                return choices.Distinct(order).ToArray();
+            }
             private static Demo CatalogueModel(string name)
             {
-                if(String.IsNullOrWhiteSpace(name)||name.Length>70)return null;
-                string key=Regex.Replace(name.Trim().ToLowerInvariant().Replace('×','x'),@"(?<=\d) ?(?:x|by) ?(?=\d)"," x ");
-                switch(key)
-                {
-                    case "pen":case "click pen":case "biro":case "ballpoint pen":case "retractable pen":case "ball point pen":key="Mechanical pen";break;
-                    case "propelling pencil":case "clutch pencil":key="Mechanical pencil";break;
-                    case "aeroplane jet engine":case "turbo fan":case "jet engine":case "airplane engine":case "aeroplane turbine":
-                    case "aircraft engine":case "plane engine":case "airliner engine":case "turbofan":case "turbofan engine":case "jet turbine":key="Aeroplane engine";break;
-                    case "turbojet engine":key="Turbojet";break;
-                    case "turboprop engine":key="Turboprop";break;
-                    case "screwdriver":key="Precision screwdriver";break;
-                    case "nut and bolt":case "bolt":case "bolt assembly":key="Hex bolt";break;
-                }
+                if(String.IsNullOrWhiteSpace(name)||name.Length>76)return null;
+                string key=ModelKey(name);
+                StudyGrid family;
+                if(MatchStudy(key,out family))return family.Create(family.Length,family.Width);
+                int x,z;
+                family=LookupSize(key,out x,out z);
+                if(family!=null)return family.Create(x,z);
+                var models=Catalogue.Value;
                 Func<Demo> exact;
-                if(Catalogue.Value.TryGetValue(key,out exact))return exact();
+                if(models.TryGetValue(key,out exact))return exact();
                 // Accept size-first fastener requests without admitting arbitrary
                 // text into captions or creating unbounded geometry.
                 var size=Regex.Match(key,@"^m(\d{1,2})(?: x (\d{2})(?: mm)?)? (.+)$");
@@ -168,10 +240,10 @@ namespace Hermes.Core
             }
             // Three swept cross sections form each vane. Orient each solid
             // independently so the back surfaces remain visible when orbiting.
-            private void Rotor(string title,float x,float dx,float inner,float outer,int count,float chord,float twist)
+            private void Rotor(string title,float x,float dx,float inner,float outer,int count,float chord,float twist,float bore=4)
             {
                 int start=parts.Count;
-                Ring(title,dx,x-chord*.5f,x+chord*.5f,4,inner,48);
+                Ring(title,dx,x-chord*.5f,x+chord*.5f,bore,inner,48);
                 var part=parts[start];
                 for(int i=0;i<count;i++)
                 {
@@ -202,9 +274,62 @@ namespace Hermes.Core
             {
                 p.Faces.Add(new Triangle(a,c,b));p.Faces.Add(new Triangle(a,d,c));faces+=2;
             }
+            // Compact two-spool teaching model. Pull the covers and fuel
+            // system radially away from the axis when the rotors separate.
+            private void BypassEngine()
+            {
+                Ring("Main shaft",33,-78,73,0,3.9f);
+                Ring("Compressor drive",-14,-42,37,4.05f,5.45f);
+                Scatter(-8,-52,-9);
+                Profile("Spinner",-145,-96,0,-78,0,-78,12,-85,10.5f,-92,5);
+                Profile("Inlet lip",-161,-91,48,-85,47.8f,-85,53,-88,53,-90,52);
+                Rotor("Fan",-70,-113,12,47,22,13,.43f);
+                Profile("Fan shroud",0,-84.9f,48,-49,48,-48,52.9f,-84.9f,53);
+                Scatter(-64,78,-3);
+                Rotor("Booster",-55,-82,11,28.6f,18,8,.32f);
+                Ring("Forward bearing",-65,-50,-44,4,10,32);
+                Profile("Splitter",-81,-60,30,-52,29,-48,31,-48,34,-55,32.3f);
+                Rotor("Bypass guide vanes",-43,-57,35,46.5f,24,8,-.32f,34);
+                Profile("Bypass duct",0,-48,47.75f,-12,43,6,38,7,40,-14,47,-48,52.8f);
+                Scatter(-17,-82,4);
+                int group=parts.Count;
+                for(int i=0;i<6;i++)
+                {
+                    float angle=(float)(i*Math.PI/3),y=(float)Math.Cos(angle),z=(float)Math.Sin(angle);
+                    Bar("Bypass struts",new Vector3(-30,y*31,z*31),new Vector3(-26,y*44.3f,z*44.3f),
+                        1.35f,5.7f,Vector3.Zero,.75f);
+                }
+                JoinFrom(group); Scatter(-24,51,26);
+                Profile("Compressor casing",0,-47.9f,30,-25,27,0,24,0,27,-22,30,-47.9f,34);
+                Scatter(19,81,-30);
+                for(int i=0;i<4;i++)Rotor(i%2==0?"Compressor stage "+(i/2+1):"Stator "+(i/2+1),
+                    -38+10*i,-51+17*i,13+i,28-i*1.6f,16+i*2,7,i%2==0?.36f:-.3f,5.55f);
+                Ring("Diffuser",15,-3,.7f,13,23,36);
+                Profile("Combustor",31,1,14,25,13,25,22,14,26,1,24);
+                Profile("Combustor liner",0,2,11.7f,24,10.9f,24,12.6f,2,13.65f);
+                Scatter(32,-48,14);
+                Ring("Fuel manifold",0,4,7,29,30.3f);
+                Scatter(31,46,21);
+                group=parts.Count;
+                for(int i=0;i<12;i++)
+                {
+                    int start=vertices.Count,part=parts.Count;
+                    Post("Fuel nozzles",5.5f,26.98f,0,3.9f,.46f,1.25f,0,12);
+                    TurnBank(start,part,(float)(i*Math.PI/6),Vector3.Zero);
+                }
+                JoinFrom(group);Scatter(31,48,-21);
+                Rotor("Turbine guide vanes",27.6f,47,13,22.4f,24,4,-.2f,5.55f);
+                Rotor("High pressure turbine",34,62,12,22,25,8,-.38f,5.55f);
+                Rotor("Low pressure turbine",46,84,10,24,21,10,-.34f);
+                Ring("Aft bearing",98,52.3f,58,4,8,32);
+                Profile("Exhaust nozzle",137,26,25,47,26,79,20,80,23,48,29,26,28);
+                Profile("Tail cone",111,58.2f,4,73,4,73,0,92,0,65,10,58.2f,10);
+            }
+
             private void Turbine(int kind)
             {
-                bool fan=kind==0||kind==4;
+                if(kind==0){BypassEngine();return;}
+                bool fan=kind==4;
                 bool shortFan=kind==4;
                 bool prop=kind==2;
                 float far=shortFan?-20:76;

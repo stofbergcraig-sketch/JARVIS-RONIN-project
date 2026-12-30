@@ -49,6 +49,7 @@ if($CacheDirectory){$opts.CacheDirectory=(Resolve-Path -LiteralPath $CacheDirect
 $notices="$payload/Notices"
 Copy-Item -LiteralPath "$root/apps/scene/node_modules/three/LICENSE" -Destination "$notices/Three.txt"
 Copy-Item -LiteralPath "$root/apps/scene/node_modules/d3-hierarchy/LICENSE" -Destination "$notices/Hierarchy.txt"
+Copy-Item -LiteralPath "$root/core/WORDNET-LICENSE.txt","$root/core/surface-library.tsv","$root/docs/OFFLINE-SOURCES.md" -Destination $notices
 Copy-Item -LiteralPath "$root/docs/ATLAS.md","$root/installer/NOTICES.md" -Destination $notices
 $atlas=[IO.Compression.ZipFile]::OpenRead("$root/apps/scene/atlas/places.zip")
 try{
@@ -81,7 +82,7 @@ function Read-Manifest {
     }
 }
 $manifest=@(Read-Manifest)
-if($manifest.Count -ne 46){throw "Check the staged file list: $($manifest.Count)"}
+if($manifest.Count -ne 49){throw "Check the staged file list: $($manifest.Count)"}
 $manifest|Set-Content -Encoding ascii -LiteralPath "$payload/RONIN.community.sha256"
 $null=New-Item -ItemType Directory -Path $dst
 $opts=@('/Qp',"/O$dst")

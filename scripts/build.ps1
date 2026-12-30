@@ -9,6 +9,9 @@ if (!(Test-Path -LiteralPath $compiler -PathType Leaf) -or !(Test-Path -LiteralP
     throw 'RONIN needs Windows 11 x64 with its .NET Framework compiler and WinSQLite3 component.'
 }
 
+& python -I -B "$root/scripts/restore-offline.py"
+if ($LASTEXITCODE -ne 0) { throw 'Offline data preparation failed.' }
+
 $out = Join-Path $root 'out'
 if (Test-Path -LiteralPath $out) { throw 'Build in a fresh folder. Move the previous out folder aside first.' }
 [void][IO.Directory]::CreateDirectory($out)
@@ -107,6 +110,10 @@ $flags += "/resource:$(Join-Path $desktop 'ronin-wing.png'),Ronin.Wings.png"
 $flags += "/resource:$(Join-Path $desktop 'ronin.ico'),Ronin.Launcher.ico"
 $flags += "/resource:$(Join-Path $desktop 'hermes-pointer.cur'),Hermes.Pointer.cur"
 $flags += "/resource:$(Join-Path $root 'core/everyday-answers.tsv'),Hermes.Everyday"
+$flags += "/resource:$(Join-Path $root 'core/wordnet.pack'),Ronin.Words", "/resource:$(Join-Path $root 'core/WORDNET-LICENSE.txt'),Ronin.WordNetLicense"
+$flags += "/resource:$(Join-Path $root 'core/lexical-quiz.tsv'),Ronin.LexicalQuiz", "/resource:$(Join-Path $root 'core/colloquial.tsv'),Ronin.Colloquial"
+$flags += "/resource:$(Join-Path $root 'core/reference.tsv'),Ronin.Reference", "/resource:$(Join-Path $root 'docs/OFFLINE-SOURCES.md'),Ronin.ReferenceCredits"
+$flags += "/resource:$(Join-Path $root 'core/surfaces.pack'),Ronin.Surfaces"
 $trivia=Join-Path $root 'core/trivia.tsv'
 if ((Test-Path -LiteralPath $trivia)) {$flags += "/resource:$trivia,Ronin.Trivia"}
 $flags += "/resource:$(Join-Path $root 'core/personal-checks.tsv'),Ronin.PersonalChecks"

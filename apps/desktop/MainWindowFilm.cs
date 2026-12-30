@@ -90,7 +90,7 @@ namespace Hermes.Desktop
             bool save=Regex.IsMatch(q,@"^(?:export|save|make|create) (?:as |to |in )?(?:(?:my|the|this|a|an) )?(?:blender (?:animation|project|file)|animation|(?:it |this |(?:the |this )?(?:model|assembly) )?(?:to |in |as )?blender)$");
             bool still=Regex.IsMatch(q,@"^(?:render|create|make|save) (?:my |the |this |a |an )?(?:blender )?(?:hero (?:shot|image|frame)|high quality still|high resolution still|studio still|blender still)$");
             if(!save && !still)return false;
-            if(VisibleDesign==null || design.Scene.Parts.Count<2)
+            if(VisibleDesign==null || (design.Scene.Parts.Count<2 && design.Design.Kind!="surface"))
             {
                 ReportLocalReply("First open an editable assembly with more than one part. Try “Show off a wall bracket”.",source);
                 return true;

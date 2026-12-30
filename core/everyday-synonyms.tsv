@@ -1,0 +1,384 @@
+happy|glad|pleased|delighted	feeling pleased
+thirsty|parched|dry	needing a drink
+hungry|peckish|famished	needing food, in increasing intensity
+angry|cross|irritated|furious	feeling anger
+sad|unhappy|downhearted|sorrowful	low in spirits
+beautiful|lovely|gorgeous|stunning	pleasing to look at
+quick|fast|rapid|swift	moving or happening at speed
+slow|sluggish|leisurely	moving at a low speed
+short|brief|concise	using few words
+big|large|sizeable|substantial	great in size
+small|little|tiny|compact	limited in size
+loud|noisy|deafening	making a lot of sound
+silent|quiet|hushed|still	making little or no sound
+scared|afraid|frightened|fearful	feeling fear
+tired|weary|exhausted|worn out	low on energy
+stressed|tense|under pressure	feeling strain
+confused|puzzled|baffled|bewildered	having trouble understanding
+smart|clever|bright|intelligent	good at understanding and reasoning
+bored|uninterested|fed up	lacking interest
+brave|courageous|bold|fearless	facing risk
+helpful|useful|valuable|beneficial	of practical benefit
+brilliant|excellent|outstanding|superb	of very high quality
+awful|terrible|dreadful|appalling	of very poor quality
+good|fine|satisfactory|decent	of a suitable standard
+bad|poor|inferior|substandard	below a suitable standard
+good idea|sound proposal|sensible suggestion	a promising proposal
+bad idea|poor choice|unwise proposal	a questionable proposal
+important|significant|crucial|essential	having considerable influence
+really|very|particularly|extremely	emphasising degree
+interesting|engaging|intriguing|fascinating	holding attention
+funny|amusing|comical|hilarious	causing laughter
+expensive|costly|pricey|dear	costing a lot
+cheap|inexpensive|low-cost|affordable	costing little
+easy|simple|straightforward|undemanding	requiring little effort
+hard|difficult|challenging|demanding	requiring effort
+complicated|complex|intricate	having many connected parts
+high quality|well made|well crafted	made to a high standard
+use|employ|make use of|utilise	putting something to work
+make|create|produce|construct	bringing something into existence
+build|assemble|put together	joining components
+fix|repair|mend	restoring a working condition
+break|damage|impair	causing a fault
+broken|faulty|out of order|defective	unable to work properly
+improve|enhance|refine|upgrade	making something better
+change|alter|modify|adjust	making something different
+check|inspect|examine|verify	looking for a problem or confirming a result
+test|trial|evaluate	checking performance or behaviour
+measure|gauge|quantify	finding a size or amount
+compare|contrast|weigh up	looking at similarities and differences
+analyse|analyze|examine|investigate	studying something in detail
+show|display|present|demonstrate	making something visible or clear
+find|locate|track down	discovering where something is
+understand|grasp|comprehend|make sense of	understanding a concept
+help|assist|support|aid	giving someone practical help
+start|begin|commence|initiate	setting something in motion
+stop|halt|cease|discontinue	bringing something to an end
+finish|complete|conclude|wrap up	bringing work to completion
+answer|reply|respond	giving a response
+ask|enquire|inquire	requesting information
+explain|clarify|make clear	helping someone understand
+remember|recall|recollect	bringing a fact to mind
+think|consider|reflect on|contemplate	giving something thought
+want|would like|desire	expressing a preference
+need|require|have to have	expressing a requirement
+get|obtain|acquire	coming into possession
+buy|purchase|pay for	obtaining something in exchange for money
+look at|view|inspect|take a look at	directing attention
+take apart|disassemble|dismantle	separating an assembly
+work out|calculate|compute	finding a numerical result
+reduce|decrease|lower|cut	making a quantity smaller
+increase|raise|boost	making a quantity larger
+protect|guard|safeguard	keeping something safe
+connect|join|link	bringing things together
+choose|select|pick	making a choice
+remove|take out|extract	taking something away
+replace|swap|substitute	putting another item in place
+rotate|turn|spin	moving around an axis
+move|shift|reposition	changing position
+fasten|secure|attach	fixing something in place
+cut|slice|trim	dividing or shortening material
+shape|form|fashion	giving material a particular shape
+workshop|machine shop|workroom	place for making or repairing things
+problem|issue|difficulty|obstacle	something needing attention
+mistake|error|oversight	something done incorrectly
+solution|answer|remedy|resolution	a way to solve a problem
+idea|notion|concept|thought	a proposal or thought
+method|approach|technique|procedure	a way of doing something
+job|task|assignment|piece of work	something to be completed
+goal|aim|objective|target	an intended result
+reason|cause|explanation	what accounts for a result
+effect|impact|consequence|result	what follows an action
+evidence|supporting information|findings	information that supports a conclusion
+example|illustration|instance	a specific case
+price|cost|charge	amount to pay
+plan|proposal|outline|strategy	a suggested course of action
+difference|distinction|contrast	how two things differ
+choice|option|alternative	one of several possibilities
+part|component|piece|element	a constituent of a larger assembly
+machine|device|apparatus	a piece of equipment
+design|plan|drawing|layout	a proposed arrangement
+model|representation|depiction	something showing a real object
+sketch|rough drawing|outline	an initial drawing
+blueprint|technical drawing|engineering drawing	a drawing describing a design
+prototype|test model|trial version	a model made to test a design
+material|substance|stock	what something is made from
+size|dimensions|measurements	how large something is
+width|breadth|span	distance across
+gap|space|clearance	a space between parts
+load|force|applied force	a force acting on a part
+stiff|rigid|inflexible	resistant to bending
+strong|robust|sturdy|tough	able to withstand use
+weak|fragile|flimsy	not very strong
+accurate|correct|true to the value	close to the intended value
+reliable|dependable|trustworthy	able to be relied upon
+efficient|economical|resource-efficient	using little time or material for a result
+durable|hard-wearing|long-lasting	resistant to wear
+suitable|appropriate|fit for purpose	matching the intended use
+safe|secure|protected	free from an identified danger
+rough|uneven|coarse	describing a surface
+smooth|even|uniform	describing a finish
+flat|level|even	describing a surface without bumps
+bent|curved|bowed	no longer straight
+worn|worn down|abraded	affected by wear
+leak|seep|escape	fluid getting out
+noise|sound|din	something audible
+speed|pace|rate	how fast something moves
+accurately|correctly|with accuracy	describing a correct measurement
+carefully|with care|cautiously	avoiding mistakes
+quickly|rapidly|swiftly|at speed	doing something fast
+slowly|gradually|at a slow pace	taking time
+because|since|as|given that	introducing a reason
+therefore|so|consequently|as a result	introducing a consequence
+however|nevertheless|even so|yet	introducing a contrast
+also|additionally|as well|too	adding information
+for example|for instance|to illustrate	introducing an example
+in conclusion|to conclude|in summary|to sum up	closing a discussion
+on the other hand|in contrast|alternatively	offering a different perspective
+i think|in my view|i believe|in my opinion	introducing an opinion
+a lot of|many|numerous|a large number of	describing a count
+a lot|a great deal|considerably	expressing a large amount
+thank you|thanks|much appreciated	expressing gratitude
+sorry|my apologies|i apologise	expressing regret
+friend|mate|pal|companion	a person you are close to
+house|home|residence|dwelling	a place to live
+book|volume|publication	a written work
+car|automobile|motor car	road vehicle for passengers
+lorry|truck|goods vehicle	road vehicle for goods
+aeroplane|airplane|plane|fixed-wing aircraft	powered fixed-wing aircraft
+bicycle|bike|pushbike|cycle	pedal-powered vehicle
+spanner|wrench	tool for turning nuts or bolts
+vice|vise	clamping tool
+boot|trunk	luggage compartment of a car
+bonnet|hood	panel over a car engine
+windscreen|windshield	front window of a vehicle
+silencer|muffler	part that reduces exhaust noise
+tyre|tire	rubber covering around a wheel
+gearbox|transmission	vehicle gear assembly
+petrol|gasoline	fuel for a petrol engine
+undercarriage|landing gear|landing-gear	aircraft ground support
+disassemble it|take it apart|dismantle it	separating parts of a product
+hello|hi|greetings	a greeting
+goodbye|bye|farewell|see you later	leaving a conversation
+good night|sleep well|rest well	saying goodbye at night
+yes|certainly|indeed|of course	in agreement
+no|not at all|certainly not	in disagreement
+maybe|perhaps|possibly|potentially	when uncertain
+definitely|certainly|undoubtedly|without doubt	when certain
+sometimes|occasionally|from time to time	at intervals
+usually|normally|generally|typically	in most cases
+always|invariably|every time	on every occasion
+never|at no time|not once	on no occasion
+now|currently|at present	at this time
+soon|shortly|before long	in the near future
+immediately|at once|straight away|right away	without delay
+eventually|in the end|ultimately	after some time
+previously|formerly|before|earlier	at an earlier time
+afterwards|later|subsequently	at a later time
+often|frequently|regularly	on many occasions
+rarely|seldom|infrequently	on few occasions
+several|a number of|a few	more than one
+many|numerous|a great many	a large number
+most|the majority of|the greater part of	more than half
+only|solely|exclusively	with no others
+about|around|approximately|roughly|in the region of	estimating a quantity
+enough|sufficient|adequate	as much as needed
+extra|additional|further|more	beyond what is already available
+especially|particularly|notably	singling something out
+exactly|precisely|just	with accuracy
+very|extremely|particularly|highly	adding emphasis
+nearly|almost|practically	close to a target
+slightly|marginally|a little|a bit	by a small amount
+completely|entirely|fully|totally	to the full extent
+barely|hardly|scarcely	only just
+useful|helpful|valuable|practical	serving a purpose
+practical|workable|feasible|realistic	possible in real conditions
+pretty|attractive|lovely|appealing	pleasing in appearance
+cool|chilly|refreshing	moderately cold
+cool|impressive|great|excellent	informal approval
+cool|calm|composed|collected	staying in control
+nice|pleasant|enjoyable|agreeable	giving pleasure
+nice|kind|considerate|thoughtful	treating others well
+fine|well|all right|okay	in acceptable condition
+fine|delicate|subtle|slight	small or hard to notice
+fair|just|impartial|unbiased	treating people equally
+fair|reasonable|acceptable|adequate	as good as expected
+easy to use|intuitive|straightforward|user-friendly	requiring little effort to operate
+compelling|persuasive|convincing	strong enough to influence a decision
+amazing|remarkable|extraordinary|impressive	inspiring surprise
+great|excellent|outstanding|superb	of a very high standard
+great|large|considerable|substantial	of considerable size or importance
+perfect|flawless|faultless|impeccable	without defects
+best|finest|ideal|most suitable	the preferred option
+poor|inferior|substandard|inadequate	below the required standard
+terrible|dreadful|awful|appalling	very bad
+terrifying|frightening|scary|alarming	causing fear
+worrying|concerning|troubling|unsettling	causing concern
+nervous|anxious|apprehensive|uneasy	feeling worried
+relaxed|at ease|comfortable	free of tension
+busy|occupied|engaged|tied up	already doing something
+busy|crowded|bustling|hectic	a place with much activity
+lazy|idle|unmotivated	reluctant to work
+quiet|peaceful|calm|tranquil	free from disturbance
+quiet|soft|faint	making little sound
+annoyed|irritated|frustrated|bothered	feeling displeased
+disappointed|let down|discouraged	when expectations are not met
+surprised|astonished|amazed|taken aback	reacting to the unexpected
+excited|thrilled|enthusiastic|eager	looking forward to something
+fun|enjoyable|entertaining|amusing	giving enjoyment
+glad|relieved|thankful	pleased that something went well
+patient|tolerant|understanding	able to wait calmly
+polite|courteous|respectful|well-mannered	showing good manners
+honest|truthful|frank|candid	speaking openly
+sensible|reasonable|prudent|wise	showing good judgement
+friendly|welcoming|warm|approachable	easy to talk to
+weird|strange|odd|unusual	out of the ordinary
+typical|normal|usual|ordinary	as expected
+modern|contemporary|up-to-date|current	of the present time
+old|aged|elderly	advanced in years
+old|outdated|obsolete|dated	no longer current
+new|recent|latest|fresh	appearing a short time ago
+new|novel|original|innovative	not seen before
+popular|well liked|widely used|in demand	liked or used by many
+rare|uncommon|unusual|scarce	not often found
+clear|plain|obvious|evident	easy to understand or see
+clear|transparent|see-through	letting light pass through
+clean|tidy|neat|orderly	free from mess
+clean|spotless|pristine|unsoiled	free from dirt
+pretty much|more or less|roughly|approximately	without precision
+heavy|weighty|substantial	having considerable weight
+light|lightweight|low-mass	having little mass
+light|pale|faint|soft	describing a colour
+light|illumination|brightness	visible light
+bright|well lit|luminous|radiant	giving or reflecting much light
+bright|clever|intelligent|sharp	quick to learn
+dark|dim|poorly lit	having little light
+hot|warm|heated	at an elevated temperature
+cold|chilly|cool|frigid	at a low temperature
+large|spacious|roomy	with plenty of space
+narrow|slim|thin	of small width
+thin|slender|slim|fine	of small thickness
+long|lengthy|extended|prolonged	lasting a considerable time
+fast|rapid|swift|speedy|quick	moving or happening quickly
+slow|sluggish|lethargic|unresponsive	responding with a delay
+strong|convincing|compelling|persuasive	an argument backed by evidence
+simple|straightforward|uncomplicated|easy	easy to follow
+simple|plain|minimal|unadorned	with little decoration
+hard|solid|rigid|firm	resistant to pressure
+hard|difficult|challenging|demanding	requiring effort
+free|available|unoccupied	ready for use
+free|free of charge|complimentary|at no cost	requiring no payment
+right|correct|accurate|true	without error
+wrong|incorrect|inaccurate|mistaken	containing an error
+boring|dull|tedious|uninteresting	not holding attention
+essential|vital|necessary|indispensable	needed for the result
+main|principal|primary|central	of greatest importance
+special|distinctive|exceptional|unusual	different from the rest
+beautifully|elegantly|gracefully	attractively
+moreover|furthermore|in addition|also	adding another point
+in contrast|by contrast|on the other hand|conversely	pointing out a difference
+although|though|even though	introducing a qualification
+despite|in spite of|regardless of	without being prevented by
+instead of|rather than|in place of	introducing an alternative
+as a result|consequently|therefore|hence	introducing an outcome
+due to|because of|owing to	introducing a cause
+in order to|so as to	describing purpose
+firstly|first|to begin with|initially	starting a sequence
+finally|lastly|in closing	ending a sequence
+similarly|likewise|in the same way	showing similarity
+in other words|put simply|to put it another way	rephrasing
+i believe|in my view|in my opinion|i think	expressing a personal view
+this shows|this demonstrates|this indicates	presenting what evidence suggests
+shows|indicates|demonstrates|illustrates	presents evidence
+says|states|reports|notes	quoting a source
+advantages|benefits|strengths|merits	positive aspects
+disadvantages|drawbacks|limitations|weaknesses	negative aspects
+positive|beneficial|favourable|helpful	giving a good result
+negative|adverse|unfavourable|harmful	giving a bad result
+impact|effect|influence|consequence	a change produced by something
+result|outcome|consequence	what happened afterwards
+data|information|figures|observations	records used in analysis
+research|investigate|study|look into	find out more systematically
+consider|examine|review|take into account	think about carefully
+discuss|explore|examine|consider	cover a subject in detail
+evaluate|assess|judge|appraise	reach a reasoned conclusion
+summarise|summarize|outline|recap	give the main points
+describe|outline|set out|detail	give an account of something
+identify|recognise|pinpoint|locate	determine what or where something is
+demonstrate|illustrate|show|exhibit	make something clear
+suggest|propose|recommend|put forward	offer an idea for consideration
+recommendation|suggestion|proposal	a proposed course of action
+justify|support|give reasons for	explain why a choice is sound
+conclusion|finding|judgement	a judgement reached from evidence
+performance|effectiveness|capability	how well a design works
+aim|objective|purpose|goal	intended result
+requirement|criterion|condition|specification	something a design must satisfy
+constraint|restriction|limitation|limit	a boundary on the design
+specification|technical description|design requirements	a statement of what is needed
+manufacture|produce|fabricate|make	make a physical product
+assemble|put together|fit together|construct	join separate components
+develop|create|produce|devise	bring something new into being
+draw|sketch|illustrate|depict	create a picture or diagram
+prepare|arrange|organise|set up	get ready
+calculate|compute|work out|determine	find a numerical result
+estimate|approximate|gauge	find a rough value
+adjust|alter|modify|tune	change a setting or dimension
+simplify|streamline|make clearer|reduce complexity	make easier to use or understand
+strengthen|reinforce|fortify	make more resistant to load
+maintain|service|look after	keep equipment working
+maintain|preserve|retain|keep	hold a condition steady
+monitor|track|observe|keep an eye on	watch for change
+verify|confirm|check|validate	check against a requirement
+detect|find|identify|spot	notice a change or fault
+prevent|avoid|stop	keep something from happening
+support|hold up|carry|sustain	bear a load
+support|help|assist|aid	give assistance
+secure|attach|fix|fasten	hold firmly
+join|connect|attach|link	bring components together
+separate|divide|split|detach	move things apart
+position|place|locate|align	put in the intended place
+tighten|secure|fasten	make a joint more secure
+damage|harm|impair|weaken	reduce performance or condition
+repair|fix|mend|restore	return to working order
+failure|breakdown|malfunction|fault	when a system stops working properly
+defect|fault|flaw|imperfection	an unwanted feature
+testing|verification|checks|assessment	checking performance
+reliable|dependable|consistent|trustworthy	performing as expected
+accurate|correct|close to the true value	describing a measurement
+precise|exact|specific|well defined	clearly specified
+complex|complicated|intricate|involved	made of many connected details
+flexible|pliable|bendable	able to bend without breaking
+fragile|delicate|easily damaged	needing careful handling
+resistant|resilient|able to withstand	able to cope with a particular condition
+economical|cost-effective|good value	giving value for money
+sustainable|maintainable|viable long term	able to continue over time
+length|distance|span	measurement from end to end
+thickness|depth|gauge	measurement through a material
+tolerance|allowable variation|permitted deviation	permitted dimensional variation
+distance|separation|spacing|gap	space between objects
+slope|gradient|incline	a change in height over distance
+surface finish|surface texture|finish	the texture of a manufactured surface
+roughness|unevenness|surface irregularity	deviation from smoothness
+deflection|displacement|movement	movement of a loaded component
+torque|turning moment|turning effect	rotational effect of a force
+friction|resistance to sliding|drag at a contact	resistance at touching surfaces
+applied force|external load|applied load	a load acting on a component
+pivot|fulcrum|turning point	centre of rotation of a lever
+axis|centre line|line of rotation	line about which a component turns
+strength|load-bearing capacity|resistance to failure	ability to withstand a load
+stiffness|rigidity|resistance to deflection	ability to resist changes of shape
+ductile|capable of plastic deformation|able to stretch before breaking	material able to deform before fracture
+corrosion|chemical deterioration|material degradation	deterioration through chemical reactions
+weld|welded joint	a joint formed by welding
+sheet metal|metal sheet|sheet stock	thin flat metal stock
+aluminium|aluminum	British and American spellings
+sulphur|sulfur	traditional and modern spellings
+colour|color	British and American spellings
+centre|center	British and American spellings
+metre|meter	British and American spellings of the length unit
+litre|liter	British and American spellings
+millimetre|millimeter	British and American spellings
+modelling|modeling	British and American spellings
+optimise|optimize|improve efficiency	make more effective
+organise|organize|arrange	put in order
+behaviour|behavior|conduct	how someone acts

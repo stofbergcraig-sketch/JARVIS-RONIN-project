@@ -95,14 +95,14 @@ namespace Hermes.Desktop
         {
             if(key==PersonalTool.Dimensions)
             {
-                DimensionsPage(sheet,design!=null && design.Design.Kind!="step"?design:null);return;
+                DimensionsPage(sheet,design!=null && design.Design.Editable?design:null);return;
             }
             if(benchFile!=null && benchFile!=design){benchFile=null;bench=null;}
             if(bench==null && design!=null)
             {
                 var file=design;
                 sheet.Disposed+=delegate {if(pendingGap==sheet)pendingGap=null;};
-                sheet.Label("Checking the fingerprint and the solid count for "+file.Design.Title+"…");
+                sheet.Label("Checking the fingerprint and geometry for "+file.Design.Title+"…");
                 sheet.HandleCreated+=delegate { sheet.BeginInvoke(new Action(()=>{if(!sheet.IsDisposed)LoadBench(sheet,file.Study,file);})); };
                 if(sheet.IsHandleCreated)LoadBench(sheet,file.Study,file);
             }
@@ -116,6 +116,8 @@ namespace Hermes.Desktop
             {
                 var model=bench;
                 sheet.Section(model.Caption);
+                if(model.Design!=null && model.Design.Kind=="surface")
+                    sheet.Label("Reference mesh only. Dimensions describe the illustration at its imported scale.");
                 var canvas=sheet.Add(new StudyCanvas());
                 canvas.Model(model,true);
                 if(key==PersonalTool.Measure)MeasurePage(sheet,canvas,model);
@@ -148,6 +150,12 @@ namespace Hermes.Desktop
             CheckBox exploded=null;
             Button preview=null;
             int[] counts={36,60,72};
+            if(!gif && model.Design!=null && model.Design.Kind=="surface")
+            {
+                p.Label("A mesh can be rotated and inspected. A cutting list needs a solid study with known dimensions.");
+                p.Line(p.Button("Open CAD sliders",()=>OpenPersonalTool(PersonalTool.Dimensions)));
+                return;
+            }
             bool canSeparate=model.Parts.Length>1 && model.Parts.Any(i=>i.Shift.LengthSquared()>0);
             if(gif)
             {

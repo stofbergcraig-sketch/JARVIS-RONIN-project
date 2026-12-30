@@ -41,56 +41,126 @@ namespace Hermes.Desktop
         private void OfferCatalogue(CommandSource source)
         {
             cadChoiceUntil = DateTime.UtcNow.AddSeconds(60);
-            ReportLocalReply("Try a mechanical pen, a jet engine or a drinks can. Say “Show the model catalogue” for more.",source);
+            ReportLocalReply("Try a pen, jet engine, keyboard or car. Say “Show the model catalogue” for more.",source);
         }
 
         private void ChooseCatalogueModel(CommandSource source)
         {
             string chosen=null;
-            var names=new[]{"Mechanical pen","Aeroplane engine","Drinks can","Camera lens","Ball bearing",
-                "Spur gear","Belt pulley","Skate wheel","Cable reel","Yo-yo","LED torch","Electric motor","Speaker driver"}
-                .Concat(EngineeringModel.Demo.CatalogueNames).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            using(var form=UtilityWindow("Model catalogue",new Size(480,470)))
+            var names=EngineeringModel.Demo.PickerNames();
+            var area=Screen.FromControl(this).WorkingArea;
+            var size=new Size(Math.Min(810,Math.Max(490,area.Width*96/DeviceDpi-40)),
+                Math.Min(540,Math.Max(370,area.Height*96/DeviceDpi-80)));
+            using(var form=UtilityWindow("Model catalogue",size))
             {
                 var grid=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=4};
                 grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
                 grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,126));
                 grid.RowStyles.Add(new RowStyle(SizeType.Absolute,50));
-                grid.RowStyles.Add(new RowStyle(SizeType.Absolute,38));
+                grid.RowStyles.Add(new RowStyle(SizeType.Absolute,44));
                 grid.RowStyles.Add(new RowStyle(SizeType.Percent,100));
                 grid.RowStyles.Add(new RowStyle(SizeType.Absolute,46));
-                var title=MakeLabel(form,"Exploded assemblies",15,FontStyle.Bold,Paper.Ink,ContentAlignment.MiddleLeft);
+                var title=MakeLabel(form,"Workshop",15,FontStyle.Bold,Paper.Ink,ContentAlignment.MiddleLeft);
+                var count=MakeLabel(form,"",10,FontStyle.Regular,subdued,ContentAlignment.MiddleRight);
+                count.AccessibleName="Matching models";
                 var filter=new TextBox{AccessibleName="Filter model names or sizes",Dock=DockStyle.Top,
                     BorderStyle=BorderStyle.FixedSingle,MaxLength=64,TabIndex=0,BackColor=surface,ForeColor=ink};
                 var list=new ListBox{AccessibleName="Workshop models",IntegralHeight=false,Dock=DockStyle.Fill,TabIndex=1,
                     BackColor=surface,ForeColor=ink,BorderStyle=BorderStyle.None};
                 Paper.NativeDetail(list);
-                var note=new Label{TextAlign=ContentAlignment.MiddleLeft,ForeColor=subdued,Dock=DockStyle.Fill};
+                var note=MakeLabel(form,"",10,FontStyle.Regular,subdued,ContentAlignment.MiddleLeft);
+                var browser=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty,TabIndex=1};
+                browser.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,47));
+                browser.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,53));
+                var detail=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=3,TabIndex=2,BackColor=surface,Padding=new Padding(9,5,9,6)};
+                detail.RowStyles.Add(new RowStyle(SizeType.Absolute,42));
+                detail.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+                detail.RowStyles.Add(new RowStyle(SizeType.Absolute,42));
+                detail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+                detail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,100));
+                var caption=MakeLabel(form,"",11,FontStyle.Bold,Paper.Ink,ContentAlignment.MiddleLeft);
+                caption.AccessibleName="Selected model";
+                var preview=new StudyCanvas{Dock=DockStyle.Fill,BackColor=surface,ForeColor=ink,Catalogue=true,
+                    AccessibleName="Workshop preview",TabIndex=0};
+                var detailLine=MakeLabel(form,"",9,FontStyle.Regular,subdued,ContentAlignment.MiddleLeft);
+                detailLine.AccessibleName="Model construction";
+                var separate=MakeButton("Separate",false);
+                separate.AccessibleName="Separate model in preview";
+                separate.TabIndex=1;
+                bool split=false;
+                separate.Click+=delegate{
+                    split=!split;
+                    separate.Text=split?"Rejoin":"Separate";
+                    preview.Separate(split?.85f:0);
+                };
+                detail.Controls.Add(caption,0,0);detail.SetColumnSpan(caption,2);
+                detail.Controls.Add(preview,0,1);detail.SetColumnSpan(preview,2);
+                detail.Controls.Add(detailLine,0,2);detail.Controls.Add(separate,1,2);
+                browser.Controls.Add(list,0,0);browser.Controls.Add(detail,1,0);
+                var sizes=MakeButton("Sizes",false);
+                sizes.AccessibleName="Browse model sizes";
+                sizes.TabIndex=2;
+                string family=null;
                 var open=MakeButton("Show model",true);
-                open.TabIndex=2;
-                foreach(Control row in new Control[]{title,new SettingsField(filter,true),list})
-                {
-                    grid.Controls.Add(row,0,grid.Controls.Count);grid.SetColumnSpan(row,2);
-                }
+                open.TabIndex=3;
+                grid.Controls.Add(title,0,0);grid.Controls.Add(count,1,0);
+                grid.Controls.Add(new SettingsField(filter,true),0,1);
+                grid.Controls.Add(sizes,1,1);
+                grid.Controls.Add(browser,0,2);grid.SetColumnSpan(browser,2);
                 grid.Controls.Add(note,0,3);grid.Controls.Add(open,1,3);
                 form.Controls.Add(grid);
+                bool refreshing=false;
+                Action describe=()=>{
+                    string item=list.SelectedItem as string;
+                    var sample=item==null?null:EngineeringModel.Demo.Make(item.ToLowerInvariant());
+                    sizes.Enabled=family!=null || EngineeringModel.Demo.HasSizes(item);
+                    sizes.Text=family!=null?"All results":"Sizes";
+                    count.Text=list.Items.Count.ToString("N0")+(family!=null?" sizes":list.Items.Count==1?" result":" results");
+                    title.Text=family!=null?"Model sizes":"Workshop";
+                    open.Enabled=sample!=null;
+                    split=false;
+                    separate.Text="Separate";
+                    if(sample==null)
+                    {
+                        preview.Model(null,true);
+                        separate.Enabled=false;
+                        caption.Text=detailLine.Text=string.Empty;
+                        note.Text="Try “keyboard”, “engine” or “M6”.";
+                        return;
+                    }
+                    var parts=sample.Mesh.Parts.Length;
+                    separate.Enabled=parts>1;
+                    caption.Text=sample.Title;
+                    detailLine.Text=sample.IsSurface?(parts==1?"Single mesh":parts+" mesh groups"):
+                        (parts==1?"1 solid":parts+" solid parts");
+                    note.Text=filter.Text.Trim().Length==0 && family==null?"Search “aircraft parts”, “car parts” or “everyday”":sample.IsSurface?sample.SurfaceAuthor+"  ·  Reference scale  ·  Drag to rotate":
+                        family!=null?"Illustrative sizes in millimetres  ·  Drag to rotate":
+                        sizes.Enabled?"Drag to rotate  ·  Choose Sizes to compare dimensions":"Drag to rotate  ·  Scroll to zoom";
+                    preview.Model(sample.Mesh.Study(sample.Title,1,true),true);
+                };
+                list.SelectedIndexChanged+=delegate{if(!refreshing)describe();};
                 Action update=()=>{
                     string term=filter.Text.Trim();
-                    if(term.Equals("jet engine",StringComparison.OrdinalIgnoreCase) || term.Equals("turbofan",StringComparison.OrdinalIgnoreCase))term="aeroplane engine";
-                    string[] words=term.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);
+                    var matches=family==null?EngineeringModel.Demo.Browse(term,names):EngineeringModel.Demo.SizeList(family);
+                    refreshing=true;
                     list.BeginUpdate();
                     try
                     {
                         list.Items.Clear();
-                        foreach(var name in names)
-                            if(words.All(s=>name.IndexOf(s,StringComparison.OrdinalIgnoreCase)>=0))list.Items.Add(name);
+                        list.Items.AddRange(matches);
                         if(list.Items.Count>0)list.SelectedIndex=0;
                     }
-                    finally{list.EndUpdate();}
-                    open.Enabled=list.Items.Count>0;
-                    note.Text=open.Enabled?list.Items.Count+(list.Items.Count==1?" match":" matches")+"  ·  Illustrative sizes in mm":"Try “pen”, “engine” or “M6”.";
+                    finally{list.EndUpdate();refreshing=false;}
+                    describe();
                 };
-                filter.TextChanged+=delegate{update();};
+                filter.TextChanged+=delegate{family=null;update();};
+                sizes.Click+=delegate {
+                    var keep=family??list.SelectedItem as string;
+                    family=family==null?keep:null;
+                    update();
+                    if(keep!=null && list.Items.Contains(keep))list.SelectedItem=keep;
+                    list.Focus();
+                };
                 open.Click+=delegate{chosen=list.SelectedItem as string;if(chosen!=null)form.Close();};
                 list.DoubleClick+=delegate{open.PerformClick();};
                 form.AcceptButton=open;
@@ -100,7 +170,10 @@ namespace Hermes.Desktop
                 form.Shown+=delegate{filter.Focus();};
                 form.KeyPreview=true;
                 form.KeyDown+=delegate(object sender,KeyEventArgs args){
-                    if(args.KeyCode==Keys.Escape){args.SuppressKeyPress=true;form.Close();}
+                    if(args.KeyCode==Keys.Escape){
+                        args.SuppressKeyPress=true;
+                        if(family!=null)sizes.PerformClick();else form.Close();
+                    }
                 };
                 update();
                 form.ResumeLayout(true);
@@ -157,6 +230,15 @@ namespace Hermes.Desktop
             }
             EndResearch();
             songPicks=null;
+            // The sized and reference catalogues share the Studio viewer.
+            // Keep the original CAD demos and their editable pop-out intact.
+            string toolItem,tool;
+            if(existing==null && (demo.IsSurface || EngineeringModel.Demo.HasSizes(demo.Title)) &&
+                WorkshopRequest.Parse(text,out toolItem,out tool) && tool=="cad")
+            {
+                PresentAssembly(demo,source,WorkshopRequest.Separates(text.ToLowerInvariant()));
+                return true;
+            }
             if (existing == null)
             {
                 existing = new EngineeringViewer { Icon = Icon, StartPosition = FormStartPosition.Manual };

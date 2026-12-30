@@ -13,6 +13,8 @@ namespace Hermes.Desktop
         private SceneDesk studio;
         private int studioGeneration;
         private string studioProduct;
+        private int exampleGeneration=-1;
+        private bool exampleIsSurface;
         private bool studioVoice;
         private bool StudioSpeakingAllowed()
         {
@@ -58,6 +60,7 @@ namespace Hermes.Desktop
             studioVoice=source==CommandSource.Voice;
             lastPresentation=studio;
             studioProduct=product;
+            exampleGeneration=-1;
             studio.StartPlan(plan,assistant.Preferences.ReduceMotion || !DesktopButton.SurfaceMotionEnabled,!StudioSpeakingAllowed(),separate);
             if(!studio.Visible)studio.Show(this);
             if(studio.WindowState==FormWindowState.Minimized)studio.WindowState=FormWindowState.Normal;
@@ -70,8 +73,18 @@ namespace Hermes.Desktop
             ShowState("Preparing "+demo.Title.ToLowerInvariant()+"…");
             try
             {
-                var plan=await Task.Run(()=>demo.Mesh.Showcase(demo.Title,demo.Explanation,"Local geometry · "+RoninIdentity.Display+" workshop"));
-                if(!closing && !IsDisposed && generation==studioGeneration)ShowStudio(plan,source,demo.Title,separate);
+                var plan=await Task.Run(()=>demo.Mesh.Showcase(demo.Title,demo.Explanation,demo.IsSurface?"CC0 geometry · "+demo.SurfaceAuthor:"Local geometry · "+RoninIdentity.Display+" workshop",demo.IsSurface));
+                if(!closing && !IsDisposed && generation==studioGeneration)
+                {
+                    ShowStudio(plan,source,demo.Title,separate && plan.Parts.Count>1);
+                    if(studio!=null && !studio.IsDisposed && studio.Plan==plan)
+                    {
+                        exampleGeneration=generation;
+                        exampleIsSurface=demo.IsSurface;
+                    }
+                    if(separate && plan.Parts.Count==1)
+                        ReportLocalReply("This model has one mesh group. I’ve opened it for inspection.",source);
+                }
             }
             catch(Exception e)
             {
@@ -115,10 +128,10 @@ namespace Hermes.Desktop
             if(InspectComponent(q,source) || WorkshopCommand(text,q,source))return true;
             // A request to take an object apart must never become a public
             // search for the entire sentence. Look only in our local catalogue.
-            var split=Regex.Match(q,@"^(?:(?:can|could|would) you (?:please )?)?(?:show off|visuali[sz]e|show me (?:an? )?(?:interactive |3d )?(?:model|assembly) of|open (?:the )?workshop (?:with|for)) (?:the |a |an )?(?<item>(?!your )[a-z0-9 '-]{1,60}?)(?: in (?:3d )?cad)?,? (?:and )?(?:then )?(?:explode (?:it|the assembly|the parts)|take it apart|separate the parts)$");
-            if(split.Success)
+            string productToOpen;
+            if(WorkshopRequest.Inspect(q,out productToOpen))
             {
-                var demo=EngineeringModel.Demo.Make(split.Groups["item"].Value.Trim());
+                var demo=EngineeringModel.Demo.Make(productToOpen);
                 Append("You",text,ink);
                 workQuestion=null;
                 if(demo==null)OfferCatalogue(source);

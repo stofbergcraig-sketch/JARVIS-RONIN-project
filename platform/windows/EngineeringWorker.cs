@@ -277,7 +277,9 @@ namespace Hermes.Platform
                 var model=CadDocument.Parse(data,proof,design);
                 var result=new StudioFile(job,design,model.Show(design),
                     Digest(CheckFile(Path.Combine(job,"RONIN.FCStd"),32*1024*1024)));
-                foreach(string output in new[]{"RONIN.FCStd","RONIN.step","RONIN.obj"})result.Export(output);
+                result.Export("RONIN.FCStd");
+                result.Export("RONIN.obj");
+                if(design.Kind!="surface")result.Export("RONIN.step");
                 cancel.ThrowIfCancellationRequested();
                 return result;
             }

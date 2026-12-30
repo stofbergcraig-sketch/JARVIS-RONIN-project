@@ -4,7 +4,14 @@ FIRST START
 
 Open RONIN Community from Start and expand the mini-player. Try typing
 "What's 15% of 250?" for a quick offline check. Press F1 for the guide.
-For a 3D test, ask "Show off a mechanical pen".
+For a 3D test, ask "Show off a jet engine and explode it". Try
+"Show the model catalogue", then search for "aircraft parts" or
+"car parts". Drag the preview to rotate it. Separate is enabled only
+for assemblies and reference models with multiple groups.
+
+Try "Who won the 2024 British Grand Prix?" followed by "And 2023?",
+"What does knackered mean?" and "What country is Kyoto in?".
+These examples use local data. See Notices for sources and credits.
 
 You can use local commands without a model. The installer includes local
 dictation and text replies. To dictate, enable the microphone only when

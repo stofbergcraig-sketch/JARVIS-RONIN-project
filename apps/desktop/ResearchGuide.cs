@@ -94,7 +94,7 @@ namespace Hermes.Desktop
                     else view.DrawAssembly(g,bracket?2.34f:.58f,.45f,bracket?.37f:.92f,628,414);
                 }
                 var values=design.Dimensions;
-                var note=design.Kind=="bracket"? values["Spacing"]+" mm centres" : values["Bore"]+" mm bore";
+                var note=design.Kind=="surface"?"Reference mesh":design.Kind=="catalogue"?"Faceted illustration":design.Kind=="bracket"? values["Spacing"]+" mm centres" : values["Bore"]+" mm bore";
                 studyCaption=(design.Kind=="gearbox" ? "Gear train" : model.Parts.Length+" parts")+"   ·   "+note;
                 studyImage=surface;
             }

@@ -30,11 +30,21 @@ namespace Hermes.Core
             {
                 var data=SceneAsset.Json("data",new {nodes,source=credit,host=new Uri(url).Host});
                 var beats=points.Select(p=>new SceneBeat(p.Name,p.Purpose,Math.Max(6,p.Purpose.Length*.054),selection:p.Id)).ToArray();
-                var plan=new ScenePlan("diagram",title,credit+" · reference", "Concept map · checked 19 Dec 2026",
+                var plan=new ScenePlan("diagram",title,credit+" · reference", credit=="WordNet 3.0"?"Offline concept map · dictionary relationships":"Concept map · checked 19 Dec 2026",
                     points.Select(p=>p.Id),new[]{data},beats).Describe(points);
                 foreach(var p in points)plan.Cite(p.Id,url);
                 return plan;
             }
+        }
+        internal static ScenePlan Offline(string subject)
+        {
+            var entry=OfflineLexicon.Senses(subject).FirstOrDefault(row=>row.Length>=10);
+            if(entry==null)return null;
+            string title=char.ToUpperInvariant(subject[0])+subject.Substring(1);
+            var map=new Map(title,"WordNet 3.0","https://wordnet.princeton.edu/",title,entry[2]);
+            for(int i=4;i+2<entry.Length;i+=3)
+                map.Add("link"+i,entry[i+1],entry[i],entry[i+2]);
+            return map.Finish();
         }
         internal static ScenePlan For(string subject)
         {

@@ -58,7 +58,7 @@ namespace Hermes.Platform
         internal static StudioFilm Save(string root,StudioFile model,string mode,Action<string> step,CancellationToken cancel)
         {
             if(mode!="author" && mode!="frame" && mode!="review")throw new InvalidDataException("Choose a project or a still.");
-            if(model==null || model.Scene.Parts.Count<=1)throw new InvalidDataException("A separate part is needed.");
+            if(model==null || (model.Scene.Parts.Count<=1 && model.Design.Kind!="surface"))throw new InvalidDataException("A separate part is needed.");
             cancel.ThrowIfCancellationRequested();
             string exe=EngineeringWorker.FindTool(EngineeringWorker.Blender);
             string folder=EngineeringWorker.Workspace(root,"film");

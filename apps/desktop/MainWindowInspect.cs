@@ -52,7 +52,7 @@ namespace Hermes.Desktop
             if(amount.HasValue)
             {
                 int n=amount.Value;
-                if(n>100 || plan.Parts.Count<2)ReportLocalReply(n>100?"Choose a separation from zero to one hundred per cent.":"There's only one solid in this file.",source);
+                if(n>100 || plan.Parts.Count<2)ReportLocalReply(n>100?"Choose a separation from zero to one hundred per cent.":"This model has one part. You can rotate it to inspect the other side.",source);
                 else active.ControlScene("separate",n/100.0);
                 return true;
             }
@@ -64,7 +64,7 @@ namespace Hermes.Desktop
                 active.Action("scan");
                 var count=plan.Parts.Count;
                 ReportLocalReply("The model contains "+count+(count==1?" part.":" parts.")+
-                    (VisibleDesign!=null && VisibleDesign.Design.Kind!="step"?" I've marked its dimensions in the inspector.":" I'm showing the model data only."),source);
+                    (VisibleDesign!=null && VisibleDesign.Design.Editable?" I've marked its dimensions in the inspector.":" I'm showing the model data only."),source);
                 return true;
             }
             var match=Regex.Match(q,@"^(?<op>show me|highlight|select|inspect|isolate|hide|reveal|scan|explain|what does|what is|what's) (?:the |this )?(?<part>[a-z0-9 -]{1,75}?)(?: do| for)?$");

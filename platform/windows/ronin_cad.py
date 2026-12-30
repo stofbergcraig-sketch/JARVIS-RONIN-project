@@ -1,6 +1,6 @@
 """Isolated FreeCAD worker. Fixed project code, never run an imported macro.
 
-Only lengths in millimetres and an enumerated finish cross the host boundary.
+Only constrained parameters or bounded built-in study geometry are accepted.
 World geometry uses FreeCAD's right-handed Z-up axes. Transform exactly once
 into the studio basis at load time. A separation is ALWAYS a vector from zero.
 """
@@ -17,7 +17,7 @@ import time
 
 V = App.Vector
 pwd = Path.cwd()
-CATEGORIES = {"bracket", "gearbox", "pulley", "step"}
+CATEGORIES = {"bracket", "gearbox", "pulley", "step", "catalogue", "surface"}
 FINISHES = {"aluminium", "titanium", "brass", "graphite", "copper"}
 
 
@@ -28,9 +28,12 @@ def check(condition, message):
 
 def read_spec():
     request = Path("request.json")
-    check(request.stat().st_size <= 2048, "parameter size")
+    check(request.stat().st_size <= 2*1024*1024, "parameter size")
     spec = json.loads(request.read_text(encoding="utf-8-sig"))
-    check(type(spec) is dict and set(spec) == {"kind", "dimensions", "finish"}, "schema")
+    check(type(spec) is dict, "request")
+    kit = spec.get("kind") in ("catalogue", "surface")
+    check(kit or request.stat().st_size <= 2048, "parameter size")
+    check(set(spec) == ({"kind", "dimensions", "finish"} | ({"study"} if kit else set())), "schema")
     kind, dims = spec["kind"], spec["dimensions"]
     check(kind in CATEGORIES and spec["finish"] in FINISHES, "category or finish")
     allowed = {
@@ -38,7 +41,7 @@ def read_spec():
                     "Thickness": (3, 30), "Hole": (4, 16), "Spacing": (15, 320), "Bolts": (2, 4)},
         "gearbox": {"FaceWidth": (5, 18), "Bore": (5, 14), "Thickness": (3, 16)},
         "pulley": {"Diameter": (48, 220), "Bore": (5, 20), "Width": (8, 60), "Thickness": (2, 12)},
-        "step": {}
+        "step": {}, "catalogue": {}, "surface": {}
     }[kind]
     check(type(dims) is dict and set(dims) == set(allowed), "dimension set")
     for field, (lo, hi) in allowed.items():
@@ -65,6 +68,7 @@ class Assembly:
         self.doc.Label = "RONIN · " + spec["kind"] + " study"
         self.kind, self.finish = spec["kind"], spec["finish"]
         self.components = []
+        self.study = spec.get("study")
         self.dims = spec["dimensions"]
         self.variables = self.doc.addObject("App::VarSet", "Dimensions")
         self.variables.Label = "Dimensions (mm)"
@@ -272,6 +276,79 @@ class Assembly:
         self.gear("outpinion","Intermediate pinion",18,0,upper,0,[0,0,31],"transfer","brass")
         self.gear("driven","Output gear",36,54,upper,math.pi/36,[70,0,31],"output","titanium")
 
+    def surface(self):
+        # Geometry-only CC0 references are never promoted to B-reps or solids.
+        self.catalogue()
+
+    def catalogue(self):
+        # Closed shells come only from RONIN's own teaching models. Preserve
+        # separate islands (keys, blades) as individual solids in one component.
+        import re
+        data=self.study
+        check(type(data) is dict and set(data)=={"title","points","parts"}, "study")
+        def vector(v,limit=30000):
+            check(type(v) is list and len(v)==3 and all(type(x) in (int,float) and abs(x)<limit for x in v), "coordinate")
+            return V(*v)
+        def label(name):
+            check(type(name) is str and re.fullmatch(r"[A-Za-z0-9 .,()+/-]{1,78}",name), "label")
+            return name
+        self.doc.Label=label(data["title"])
+        check(4<=len(data["points"])<=65000 and 1<=len(data["parts"])<=48,"limits")
+        verts=[vector(p) for p in data["points"]]
+        count=total=0
+        for i,item in enumerate(data["parts"]):
+            check(set(item)=={"faces","travel","name","finish","cover","detail"}, "component")
+            check(item["finish"] in FINISHES and type(item["cover"]) is bool, "component finish")
+            check(type(item["detail"]) is str and 1<=len(item["detail"])<=220 and item["detail"].isprintable(), "component description")
+            name=label(item["name"])
+            motion=list(vector(item["travel"],60000))
+            faces=item["faces"]
+            total+=len(faces)
+            check((1 if self.kind=="surface" else 4)<=len(faces) and total<=20000,"face limit")
+            by_vertex={}
+            for j,face in enumerate(faces):
+                check(type(face) is list and len(face)==3 and all(type(n) is int and 0<=n<len(verts) for n in face),"index")
+                for n in face:by_vertex.setdefault(n,[]).append(j)
+            if self.kind=="surface":
+                import Mesh
+                check(all(len(set(f))==3 for f in faces),"mesh indices")
+                obj=self.feature("Illustration","Mesh::Feature")
+                obj.Mesh=Mesh.Mesh([tuple(verts[n] for n in f) for f in faces])
+                check(obj.Mesh.CountFacets==len(faces),"mesh facets")
+                self.part(obj,"piece"+str(i),name,item["detail"],motion,finish=item["finish"],cover=item["cover"])
+                continue
+            pending=set(range(len(faces)))
+            solids=[]
+            while pending:
+                count+=1
+                check(count<=512,"shell budget")
+                todo=[pending.pop()]
+                lookup={}
+                local=[]
+                triangles=[]
+                while todo:
+                    face=faces[todo.pop()]
+                    for n in face:
+                        if n not in lookup:
+                            lookup[n]=len(local)
+                            local.append(verts[n])
+                            for j in by_vertex[n]:
+                                if j in pending:
+                                    pending.remove(j)
+                                    todo.append(j)
+                    triangles.append(tuple(lookup[n] for n in face))
+                shape=Part.Shape()
+                shape.makeShapeFromMesh((local,triangles),0.00001)
+                check(len(shape.Shells)==1 and shape.Shells[0].isClosed(),"closed shell")
+                solid=Part.Solid(shape.Shells[0])
+                if solid.Volume<0:solid.reverse()
+                check(solid.Volume>1e-6 and solid.isValid(),"body")
+                reduced=solid.removeSplitter()
+                solids.append(reduced if reduced.isValid() and len(reduced.Solids)==1 and abs(reduced.Volume-solid.Volume)<.001 else solid)
+            obj=self.feature("Component","Part::Feature")
+            obj.Shape=solids[0] if len(solids)==1 else Part.makeCompound(solids)
+            self.part(obj,"piece"+str(i),name,item["detail"],motion,finish=item["finish"],cover=item["cover"])
+
     def step(self):
         # Import is only the explicitly selected geometric exchange file.
         # Never pass a document, macro, filename expression or source directory.
@@ -299,12 +376,12 @@ class Assembly:
         for f in self.components:
             obj=self.doc.getObject(f["key"])
             check(obj.Visibility and obj.ComponentID==f["id"],"part visibility and identity")
-            check(obj.Shape.isValid() and not obj.Shape.isNull() and len(obj.Shape.Solids)==1,
+            check(obj.Shape.isValid() and not obj.Shape.isNull() and (len(obj.Shape.Solids)>0 if self.kind=="catalogue" else len(obj.Shape.Solids)==1),
                   "solid validation "+f["id"])
             check(math.isfinite(obj.Shape.Volume) and obj.Shape.Volume>1e-6,"positive volume")
             parts.append(obj)
         # Exclude coincident faces before an expensive solid/solid operation.
-        if self.kind!="step":
+        if self.kind not in ("step","catalogue"):
             for i,p in enumerate(parts):
                 for b in parts[:i]:
                     a0,b0=p.Shape.BoundBox,b.Shape.BoundBox
@@ -327,7 +404,7 @@ class Assembly:
         return parts
 
     def edit_check(self):
-        if self.kind=="step":return 0
+        if self.kind in ("step","catalogue"):return 0
         field="Thickness" if self.kind=="bracket" else "FaceWidth" if self.kind=="gearbox" else "Width"
         obj=self.doc.getObject(self.components[0 if self.kind!="gearbox" else 7]["key"])
         original=self.dims[field]
@@ -351,6 +428,31 @@ class Assembly:
         self.doc.saveAs(str(native))
         App.closeDocument(self.doc.Name)
         self.doc=App.openDocument(str(native))
+        if self.kind=="surface":
+            report("mesh")
+            parts=[]
+            for item,record in zip(self.study["parts"],self.components):
+                p=self.doc.getObject(record["key"])
+                check(p is not None and p.TypeId=="Mesh::Feature" and p.Visibility and
+                      p.ComponentID==record["id"] and p.Mesh.CountFacets==len(item["faces"]),"mesh after reopening")
+                # Validate actual geometry after reloading the FCStd. Do not
+                # rely on FreeCAD preserving the order of the vertex array.
+                points,faces=p.Mesh.Topology
+                from collections import Counter
+                from struct import pack
+                def mesh_signature(pts,fs):
+                    # FreeCAD stores Mesh::Feature vertices as 32-bit values.
+                    vertices={i:pack("<fff",*pts[i]) for face in fs for i in face}
+                    return Counter(tuple(sorted(vertices[i] for i in f)) for f in fs)
+                check(mesh_signature(points,faces)==mesh_signature(self.study["points"],item["faces"]),
+                      "mesh coordinates after reopening")
+                parts.append(p)
+            data=self.mesh(parts)
+            check(len(data)<12*1024*1024,"mesh bytes")
+            Path("assembly.json").write_text(data,encoding="utf-8")
+            App.closeDocument(self.doc.Name)
+            return dict(version=".".join(App.Version()[:3]),parts=len(parts),
+                        stepSolids=0,volume=0,delta=0,bytes=len(data))
         changed=self.edit_check()
         report("validate")
         parts=self.verify()
@@ -359,7 +461,7 @@ class Assembly:
         Part.export(parts,str(path))
         check(100<path.stat().st_size<=32*1024*1024,"STEP limit")
         assembly=Part.read(str(path))
-        check(assembly.isValid() and len(assembly.Solids)==len(parts),"STEP solid count")
+        check(assembly.isValid() and len(assembly.Solids)==sum(len(p.Shape.Solids) for p in parts),"STEP solid count")
         volume=sum(p.Shape.Volume for p in parts)
         check(abs(assembly.Volume-volume)<max(.01,volume*.0001),"STEP volume")
         report("mesh")
@@ -376,8 +478,8 @@ class Assembly:
         with open("RONIN.obj","x",encoding="ascii",newline="\n") as obj:
             obj.write("# RONIN illustrative assembly. Original pose in millimetres, Z up.\n")
             for record,p in zip(self.components,parts):
-                shape=p.Shape
-                points,faces=shape.tessellate(.16)
+                shape=p.Mesh if self.kind=="surface" else p.Shape
+                points,faces=shape.Topology if self.kind=="surface" else shape.tessellate(.16)
                 check(0<len(faces)<=60000 and vertex_count+len(points)<=125000,"mesh budget")
                 obj.write("o "+record["id"]+"\n")
                 origin=shape.BoundBox.Center
@@ -395,8 +497,8 @@ class Assembly:
                     indices.extend(face)
                 vertex_count+=len(points)
                 entries.append(dict(**record,origin=list(origin),vertices=coords,faces=indices,
-                                    volume=round(shape.Volume,6)))
-        return json.dumps(dict(schema=1,kind=self.kind,units="mm",axes="Z-up",parts=entries,
+                                    volume=0 if self.kind=="surface" else round(shape.Volume,6)))
+        return json.dumps(dict(schema=1,kind=self.kind,studyTitle=self.doc.Label if self.study else "",units="mm",axes="Z-up",parts=entries,
                                dimensions=self.dims),allow_nan=False,separators=(",",":"))
 
 

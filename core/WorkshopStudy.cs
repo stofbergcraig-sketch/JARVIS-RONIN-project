@@ -38,7 +38,7 @@ namespace Hermes.Core
         internal readonly string Name,Stamp;
         internal readonly float ObjUnitMm;
         internal readonly bool Sketch;
-        internal bool Parametric {get{return !Sketch && Design!=null && Design.Kind!="step";}}
+        internal bool Parametric {get{return !Sketch && Design!=null && Design.Editable;}}
         internal readonly int Triangles;
         internal WorkshopStudy(string name,string stamp,CadDesign design,StudyPart[] parts,bool sketch=false,float objUnitMm=0)
         {
@@ -84,8 +84,11 @@ namespace Hermes.Core
 
     internal sealed partial class EngineeringModel
     {
-        internal WorkshopStudy Study(string name,float unitScale)
+        internal WorkshopStudy Study(string name,float unitScale,bool preview=false)
         {
+            // Preview the same Y-up normalised display coordinates as the full 3D scene.
+            // Rotate to the study renderer’s Z-up axes without assigning physical units.
+            Func<Vector3,Vector3> view=v=>new Vector3(v.X,-v.Z,v.Y);
             var pieces=new List<StudyPart>();
             foreach(var p in Parts)
             {
@@ -96,12 +99,14 @@ namespace Hermes.Core
                     if(!map.TryGetValue(index,out local))
                     {
                         local=points.Count;map[index]=local;
-                        points.Add(Original[index]*unitScale);
+                        points.Add(preview?view(Positions[index]):Original[index]*unitScale);
                     }
                     indices.Add(local);
                 }
-                pieces.Add(new StudyPart("obj"+(pieces.Count+1),p.Name,"aluminium",points.ToArray(),indices.ToArray(),p.Offset*Dimensions.Length()*unitScale));
+                pieces.Add(new StudyPart("obj"+(pieces.Count+1),p.Name,preview?FinishFor(p.Name):"aluminium",
+                    points.ToArray(),indices.ToArray(),preview?view(p.Offset):p.Offset*Dimensions.Length()*unitScale));
             }
+            if(preview)return new WorkshopStudy(name,"Catalogue preview",null,pieces.ToArray());
             return new WorkshopStudy(name,"Local OBJ · 1 file unit = "+WorkshopStudy.Length(unitScale)+" mm (selected at import) · Z up assumed",null,pieces.ToArray(),objUnitMm:unitScale);
         }
     }

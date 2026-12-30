@@ -23,13 +23,15 @@ namespace Hermes.Core
                 @"\A(?:(?:show off|show me|demonstrate) your (?:engineering|cad|mechanical engineering) (?:skills?|abilities|capabilities)" +
                 @"(?:[,.]? (?:and |by |on |with |using |for |to )?)?|(?:show me |give me |do )?(?:an? )?(?:engineering|cad) demo(?: (?:of|for|with) )?|(?=(?:make|create|design|build|model|draw) .+ in (?:3d )?cad))" +
                 @"(?:(?:make|making|create|creating|design|designing|build|building|model|modelling|draw|drawing) (?:me )?)?" +
-                @"(?:an? |the )?(?:3d )?(?<part>[a-z0-9× -]{1,58}?)?(?: in (?:3d )?cad)?(?:[, ]+and (?:then )?explode (?:it|the assembly))?\z",
+                @"(?:an? |the )?(?:3d (?!printer\b))?(?<part>[a-z0-9× -]{1,58}?)?(?: in (?:3d )?cad)?(?:[, ]+and (?:then )?explode (?:it|the assembly))?\z",
                 RegexOptions.CultureInvariant);
             internal static bool Request(string text, out string product)
             {
                 product = null;
                 if (string.IsNullOrWhiteSpace(text) || text.Length > CommandRequest.MaxTextLength) return false;
                 string q = IntentRouter.WithoutClosingPlease(IntentRouter.CommandText(text).ToLowerInvariant().TrimEnd(' ','.','!','?'));
+                string tool;
+                if(WorkshopRequest.Parse(q,out product,out tool))return true;
                 var match = Command.Match(q);
                 if (!match.Success) return false;
                 product = match.Groups["part"].Value.Trim();
@@ -38,6 +40,15 @@ namespace Hermes.Core
 
             internal static Demo Make(string product)
             {
+                if(product==null)return null;
+                product=product.ToLowerInvariant().Trim();
+                if(product.StartsWith(SurfacePrefix,StringComparison.OrdinalIgnoreCase))
+                {
+                    var study=Surface(product);
+                    if(study!=null)return study;
+                    product=Regex.Replace(product.Substring(SurfacePrefix.Length),@"^(?:the |a |an )?","");
+                    if(product.Length==0)return null;
+                }
                 switch (product)
                 {
                     case "": case "product": case "part": case "model": case "something": case "assembly":
@@ -54,7 +65,7 @@ namespace Hermes.Core
                     case "can of coke": case "coke can": case "cola can": case "can of cola": case "soda can":
                     case "drinks can": case "drink can": case "aluminium can": case "aluminum can":
                     case "aluminium drinks can": case "aluminum drinks can": case "beverage can": return new Demo("Drinks can");
-                    default: return CatalogueModel(product);
+                    default: return CatalogueModel(product)??Surface(product);
                 }
             }
 

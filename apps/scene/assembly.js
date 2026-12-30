@@ -118,6 +118,10 @@ export function assembly(host,data){
     const lock=()=>{manual=true;move=null};
     view.onManual=lock;
     const stage=$('viewport').dataset,slider=$('explode'),toggle=$('separate');
+    const reference=data.reference===true;
+    const singular=reference?'mesh group':'part';
+    const plural=reference?'mesh groups':'parts';
+    stage.reference=reference?'1':'0';
     const paths=$('paths'),pen=paths.getContext('2d');
     const right=new Vector3(),up=new Vector3(),eye=new Vector3(),centre=new Vector3();
     const delta=new Vector3(),corner=new Vector3(),pan=new Vector3();
@@ -234,7 +238,7 @@ export function assembly(host,data){
         stage.glass=String(meshes.filter(m=>m.visible && m.material.transparent).length);
         stage.accent=String(meshes.filter(m=>m.visible && m.material.emissiveIntensity>0).length);
         $('part-count').textContent=stage.shown+(hidden.size||isolated?' / '+meshes.length:'')+
-            (meshes.length===1?' part':' parts');
+            ' '+(meshes.length===1?singular:plural);
         arrange();
     }
     const original=new Map(meshes.map(m=>[m.userData.id,m.userData.finish]));
@@ -274,19 +278,20 @@ export function assembly(host,data){
         if(!host.still)overlay.animate([{transform:'translateY(-80%)',opacity:0},
             {opacity:1,offset:.14},{opacity:1,offset:.76},{transform:'translateY(100%)',opacity:0}],
             {duration:1150,easing:easeCSS});
-        $('title').textContent=selected?'Component inspection':'Assembly inspection';
+        $('title').textContent=reference?(selected?'Mesh inspection':'Reference model'):(selected?'Component inspection':'Assembly inspection');
         $('line').textContent=selected?byId.get(selected).userData.detail:
+            reference?(meshes.length===1?'One continuous view. Rotate the model to inspect its shape.':meshes.length+' mesh groups. Select one to inspect its outline.'):
             meshes.length+' modelled parts. Select one to inspect its shape and role.';
         refresh();details();
     }
     function details(){
         const top=$('details'),part=byId.get(selected)?.userData;
-        const dims=data.extent.map(x=>Number(x.toFixed(2))).join(' × ')+' '+data.units;
+        const dims=reference?'reference scale':data.extent.map(x=>Number(x.toFixed(2))).join(' × ')+' '+data.units;
         const children=[];
         if(host.assets.has('elevation')){
             const pic=node('img');pic.src=host.url('elevation');pic.alt='End elevation';children.push(pic);
         }
-        children.push(node('strong',part?part.name:host.title),node('p',part?part.detail:meshes.length+' components · '+dims));
+        children.push(node('strong',part?part.name:host.title),node('p',part?part.detail:meshes.length+' '+(meshes.length===1?singular:plural)+' · '+dims));
         if(part?.volume)children.push(node('p',Intl.NumberFormat('en-GB',{maximumFractionDigits:1}).format(part.volume)+' mm³ · model volume'));
         if(scanning){
             const panel=node('div','','readout');
@@ -375,7 +380,7 @@ export function assembly(host,data){
     };
     view.software=(ctx)=>paintMesh(ctx,view,meshes);
     function setFactor(n,method='command'){
-        if(!Number.isFinite(n))return;
+        if(!Number.isFinite(n)||meshes.length<2)return;
         host.manual();move=null;showingDrive=false;
         keepAngle();
         const to=unit(n),distance=Math.abs(to-factor);
@@ -386,8 +391,8 @@ export function assembly(host,data){
         if(!glide)factor=to;
         arrange();
         $('title').textContent=to===0?'Assembled':to===1?'Exploded view':'Manual separation';
-        $('line').textContent=to===0?'All parts return to their original positions.':
-            'Select a part to inspect it.'+(history.length?' Press U to undo the last change.':'');
+        $('line').textContent=to===0?'All '+plural+' return to their original positions.':
+            'Select a '+singular+' to inspect it.'+(history.length?' Press U to undo the last change.':'');
     }
     $('scan').hidden=false;
     $('scan').onclick=scan;
@@ -467,7 +472,7 @@ export function assembly(host,data){
         history.length=0;scanning=false;selected=isolated='';hidden.clear();xray=false;manual=false;
         host.select('');
         showingDrive=false;phase=displayPhase=0;
-        factor=0;move=null;glide=null;at={yaw:41,pitch:16,zoom:1};
+        factor=0;move=null;glide=null;at={yaw:data.flatKeys?17:data.noseFirst?-41:41,pitch:data.flatKeys?35:16,zoom:1};
         pan.set(0,0,0);zoomRatio=1;
         $('title').textContent='Assembled';
         $('line').textContent='Select a part to inspect it. Drag the model to orbit.';
@@ -512,7 +517,7 @@ export function assembly(host,data){
             manual=false;refresh();details();
         },
         control(action,n){
-            if(action==='separate'){remember();setFactor(n);details()}
+            if(action==='separate'&&meshes.length>1){remember();setFactor(n);details()}
             if(action==='isolate'&&!isolated)isolate();
             if(action==='hide')targetVisible(false);
             if(action==='reveal')targetVisible(true);
@@ -523,6 +528,7 @@ export function assembly(host,data){
         },
         key(e){
             if(e.key==='+'||e.key==='='||e.key==='-'){
+                if(meshes.length<2)return false;
                 const next=unit(Math.round(request()*100+(e.key==='-'?-10:10))/100);
                 if(!e.repeat && next!==request())remember();
                 setFactor(next,'key');

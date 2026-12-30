@@ -19,7 +19,7 @@ namespace Hermes.Desktop
         private void PresentDesign(CommandSource source,bool separate=false)
         {
             string subject=design.Design.Kind=="step" ? null : transmission ? "Porsche transmission" : design.Design.Title;
-            ShowStudio(design.Scene,source,subject,separate);
+            ShowStudio(design.Scene,source,subject,separate && design.Scene.Parts.Count>1);
         }
         private Mission cadWork;
         private StudioFile VisibleDesign
@@ -32,7 +32,7 @@ namespace Hermes.Desktop
             {
                 case "construct":return "Building the parts";
                 case "reopen":return "Reopening the document";
-                case "validate":return "Checking fit and interference";
+                case "validate":return "Checking the solids";
                 case "exchange":return "Checking the STEP export";
                 case "mesh":return "Preparing the interactive view";
                 case "animate":return "Animating the parts";
@@ -64,7 +64,7 @@ namespace Hermes.Desktop
             if(error is UnauthorizedAccessException)return "The workshop couldn't open that local folder.";
             return "I couldn't verify this study. I've kept your previous model.";
         }
-        private async void BuildDesign(CadDesign request,string file,bool edit,bool branded,CommandSource source,bool separate)
+        private async void BuildDesign(CadDesign request,string file,bool edit,bool branded,CommandSource source,bool separate,bool animate=false)
         {
             if(cadWork!=null&&cadWork.Active){ShowState("A design is still building. Say “Cancel CAD” to stop it.");return;}
             var job=missions.Begin(request.Title,"FreeCAD");
@@ -74,15 +74,17 @@ namespace Hermes.Desktop
             var root=assistant.DataDirectory;
             if(studio!=null&&!studio.IsDisposed)studio.Action("stop");
             string label=branded?"I'm building a generic two-stage transmission. I don't have licensed Porsche geometry.":
+                request.Kind=="surface"?"I'm preparing "+request.Title+" as a reference mesh in FreeCAD.":
+                request.Catalogue!=null?"Building a faceted "+request.Title+" study in FreeCAD.":
                 request.Kind=="step"?"I'll check the solids in your local STEP file.":"Preparing "+(edit?"a new revision of the ":"an editable study of the ")+request.Title.ToLowerInvariant()+".";
             if(!edit)ReportLocalReply(label,source,branded ? OpeningAudio.WorkshopLine : null,saveFullText:true);
-            LocalRouting.Note(new RoutePlan(ReplyTier.Direct,"FreeCAD · local editable geometry"));
+            LocalRouting.Note(new RoutePlan(ReplyTier.Direct,request.Editable?"FreeCAD · local editable geometry":"FreeCAD · local geometry"));
             UpdateActions();
             try
             {
                 var result=await missions.Run(job,()=>EngineeringWorker.Make(root,request,file,phase=>ShowJob(job,generation,phase),job.Token));
                 job.Token.ThrowIfCancellationRequested();
-                job.End(MissionPhase.Finished,"Verified · "+result.Scene.Parts.Count+" solids");
+                job.End(MissionPhase.Finished,"Verified · "+result.Scene.Parts.Count+" components");
                 if(closing||IsDisposed)return;
                 MissionCompleted(job);
                 if(edit && design!=null){
@@ -94,11 +96,15 @@ namespace Hermes.Desktop
                 BenchChanged();
                 transmission=branded;
                 var summary=(edit?"New revision":"Saved")+" · "+request.Title+" · "+result.Scene.Parts.Count+
-                    " solids. FreeCAD, STEP and OBJ checked. "+(request.Kind=="step"?"Original file unchanged.":"Illustrative dimensions. " + request.Details+".")+
-                    " Say “Show the CAD files”, “Open this model in FreeCAD” or “Save the animation”.";
+                    (request.Kind=="surface" ? (result.Scene.Parts.Count==1?" mesh. This rotates as one piece.":" mesh groups.")+" FreeCAD and OBJ checked. "+request.Details+".":
+                    " components. FreeCAD, STEP and OBJ checked. "+(request.Kind=="step"?"Original file unchanged.":"Illustrative dimensions. " + request.Details+"."))+
+                    (animate?" Preparing the Blender animation.":" Say “Show the CAD files”, “Open this model in FreeCAD” or “Save the animation”.");
                 Append(HermesTheme.AssistantName,summary,ink);
                 if(studioGeneration==generation)
+                {
                     PresentDesign(source,separate);
+                    if(animate && VisibleDesign==result && !closing)SaveFilm(result,false);
+                }
             }
             catch(OperationCanceledException)
             {
@@ -151,6 +157,24 @@ namespace Hermes.Desktop
                 OpenEditor(text,source,true);
                 return true;
             }
+            // “Make it in Blender” applies only to the catalogue model that
+            // is still on screen. Never use an earlier project or attachment.
+            if(exampleGeneration==studioGeneration && ShowingStudio && studio.Plan!=null &&
+                studio.Plan.Kind=="assembly" && studio.Plan.Title==studioProduct &&
+                (source==CommandSource.Desktop || source==CommandSource.Voice))
+            {
+                bool toBlender;
+                if(WorkshopRequest.ExportExample(q,out toBlender))
+                {
+                    if(cadWork!=null && cadWork.Active || filmWork!=null && filmWork.Active)
+                    {ShowState("Finish or cancel the current workshop job first.");return true;}
+                    var demo=EngineeringModel.Demo.Make((exampleIsSurface?"Study of ":"")+studioProduct);
+                    if(demo==null || demo.Title!=studioProduct || demo.IsSurface!=exampleIsSurface)return false;
+                    Append("You",text,ink);
+                    BuildDesign(CadDesign.Study(demo),null,false,false,source,WorkshopRequest.Separates(q),toBlender);
+                    return true;
+                }
+            }
             if(FilmCommand(q,source))return true;
             if(q=="stop cad"||q=="cancel cad"||q=="cancel the cad job"||q=="cancel the model")
             {
@@ -200,7 +224,12 @@ namespace Hermes.Desktop
                 bool branded=transmission;
                 var request=VisibleDesign==null ? null : CadLanguage.Edit(text,design.Design);
                 bool edit=request!=null;
-                if(!edit)request=CadLanguage.Create(text,out branded);
+                bool animate=false;
+                if(!edit)
+                {
+                    request=WorkshopRequest.Native(text,out branded,out animate);
+                    if(request==null){animate=false;request=CadLanguage.Create(text,out branded);}
+                }
                 if(request==null)return false;
                 if(edit && request.Json==design.Design.Json){ReportLocalReply("That value is already set.",source);return true;}
                 string input=null;
@@ -214,8 +243,9 @@ namespace Hermes.Desktop
                     input=file.Path;
                 }
                 Append("You",text,ink);
-                bool separate=Regex.IsMatch(q,@"\bexplode (?:it|the parts|the assembly)$");
-                BuildDesign(request,input,edit,branded,source,separate);
+                bool separate=WorkshopRequest.Separates(q);
+                if(animate && filmWork!=null && filmWork.Active){ShowState("A Blender export is already active.");return true;}
+                BuildDesign(request,input,edit,branded,source,separate,animate);
                 return true;
             }
             catch(InvalidDataException e){ReportLocalReply(e.Message,source);return true;}

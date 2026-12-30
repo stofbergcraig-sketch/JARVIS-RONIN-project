@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace Hermes.Core
 {
-    // Data-only CC0 subset. See scripts/compile-trivia.py for provenance.
+    // CC0 questions plus WordNet 3.0 vocabulary. See the two data compilers and WORDNET-LICENSE.txt.
     // Only a full question match returns a free-standing answer. The broader
     // topic search is reserved for quizzes, where we show the question too.
     internal static class OfflineKnowledge
@@ -45,9 +45,10 @@ namespace Hermes.Core
         private static Dictionary<string,Card> Load()
         {
             var entries=new Dictionary<string,Card>(StringComparer.Ordinal);
-            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Ronin.Trivia"))
+            foreach(string resource in new[]{"Ronin.Trivia","Ronin.LexicalQuiz"})
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
             {
-                if(stream==null) return entries; // Older diagnostic hosts do not embed data.
+                if(stream==null) continue; // Older diagnostic hosts do not embed data.
                 using(var reader=new StreamReader(stream))
                 {
                     string line;
@@ -126,18 +127,28 @@ namespace Hermes.Core
             return entries;
         }
 
-        internal static IEnumerable<Card> Cards {get{return Bank.Value.Values;}}
+        // The larger subject tables are indexed on demand. Keep an ordinary
+        // conversation from paying for the quiz-only questions.
+        private static readonly Lazy<Card[]> QuizBank=new Lazy<Card[]>(()=>{
+            var seen=new HashSet<string>(Bank.Value.Keys,StringComparer.Ordinal);
+            return Bank.Value.Values.Concat(ReferenceShelf.Quiz().Where(c=>seen.Add(Key(c.Question)))).ToArray();
+        });
+        internal static IEnumerable<Card> Cards {get{return QuizBank.Value;}}
         internal static string Key(string text)
         {
-            return text.TrimEnd(' ','.','?','!').ToLowerInvariant().Replace('’','\'').Replace("what's ","what is ")
-                .Replace("who's ","who is ").Replace("where's ","where is ").Replace("what are the names of ","name ");
+            string key=text.TrimEnd(' ','.','?','!').ToLowerInvariant().Replace('’','\'');
+            // Only expand the question opener. In "what does what's up mean?"
+            // the second contraction is the phrase being looked up.
+            if(key.IndexOf('\'')>=0)
+                key=Regex.Replace(key,@"^((?:(?:can|could|would) you (?:tell me )?|please |tell me )?(?:what|who|where))'s ","$1 is ");
+            return key.Replace("what are the names of ","name ");
         }
         internal static bool ClockDate(string key)
         {
             return Regex.IsMatch(key,@"\A(?:date|today's date|what(?:'s| is) (?:the date|today's date|the date today)|what (?:date|day|day of the week) is (?:it(?: today)?|today)|tell me (?:the date|today's date))\z");
         }
         private static bool IsThai(string name){return name=="muay thai" || name=="thai boxing";}
-        private static int Count(string word)
+        internal static int Count(string word)
         {
             if(word=="a")return 1;
             if(word.Length==1)return word[0]-'0';
@@ -146,7 +157,10 @@ namespace Hermes.Core
         }
         internal static string Find(string query)
         {
-            if(string.IsNullOrWhiteSpace(query) || query.Length>210) return null;
+            if(string.IsNullOrWhiteSpace(query) || query.Length>700) return null;
+            var translation=OfflineLexicon.Translate(IntentRouter.CommandText(query));
+            if(translation!=null)return translation;
+            if(query.Length>210)return null;
             var key=Key(IntentRouter.WithoutClosingPlease(IntentRouter.CommandText(query).TrimEnd('.','?','!')));
             key=Regex.Replace(key,@"\A(?:(?:can|could|would) you (?:tell me )?|please )","");
             if(Regex.IsMatch(key,@"\A(?:(?:what is|explain|tell me about|describe|define|what do you know about) )?(?:muay thai|muy thai|muay tai|thai boxing)\z"))
@@ -161,13 +175,29 @@ namespace Hermes.Core
             // Leave requests too long to match or containing pasted text alone.
             if(key.Length>165 || key.IndexOfAny(new[]{'\n','\r','\t'})>=0)return null;
             Card answer;
-            if(!Bank.Value.TryGetValue(key,out answer))return null;
-            return answer.Answer.TrimEnd('.')+".";
+            if(Bank.Value.TryGetValue(key,out answer))return answer.Answer.TrimEnd('.')+".";
+            var informal=OfflineLexicon.Question(key);
+            if(informal!=key && informal.Length>0)
+            {
+                // PLS and PLZ are also three-letter airport codes. Let a fully
+                // qualified subject win before shortening an informal request.
+                var full=ReferenceShelf.Find(key);
+                if(full!=null)return full;
+                var familiar=EverydayAnswers.Find(informal);
+                if(familiar!=null)return familiar;
+                if(Bank.Value.TryGetValue(informal,out answer))return answer.Answer.TrimEnd('.')+".";
+                fact=Facts.Match(informal);
+                if(fact.Success)return string.Join(" ",(IsThai(fact.Groups["name"].Value)?Thai:Orca).Take(Count(fact.Groups["n"].Value)));
+                key=informal;
+            }
+            var location=Regex.Match(key,@"^(?:(?:what|which) country is (?:the city of )?(.{3,64}?) (?:in|located in|part of)|in (?:what|which) country is (.{3,64}?)(?: located)?)$");
+            if(location.Success)return Atlas.CityCountry(location.Groups[1].Value+location.Groups[2].Value);
+            return ReferenceShelf.Find(key) ?? OfflineLexicon.Find(key);
         }
         internal static string FollowUp(string key,IEnumerable<ConversationMessage> history)
         {
             var which=AboutFact.Match(key);
-            if(!which.Success)return null;
+            if(!which.Success)return ReferenceShelf.FollowUp(Key(key),history.ToArray());
             int i=Count(which.Groups[1].Value)-1;
             var messages=history.ToArray();
             for(int k=messages.Length-2;k>=0;k-=2)
@@ -208,7 +238,11 @@ namespace Hermes.Core
                 case "spider man":case "spiderman":label="spider-man";break;
                 case "science fiction":case "sci fi":case "sci-fi":label="sci-fi|science[- ]fiction|star wars|star trek|dune";break;
                 case "gaming":case "video games":label="video games?|videogames?|nintendo|playstation|minecraft";break;
-                case "formula one":case "f1":label="formula 1";break;
+                case "formula one":case "f1":case "motorsports":label="formula 1";break;
+                case "planes":case "airports":case "airport codes":label="aviation";break;
+                case "authors":case "novels":label="literature";break;
+                case "nobel":case "nobel prize":label="nobel";break;
+                case "elements":label="periodic table";break;
                 case "world war 2":case "ww2":case "second world war":label="world war ii";break;
                 case "british history":case "british geography":
                     var uk=new Regex(@"\b(?:british|britain|england|wales|scotland|northern ireland|united kingdom)\b",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
